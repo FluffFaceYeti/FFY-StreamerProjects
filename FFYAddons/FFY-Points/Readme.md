@@ -76,6 +76,7 @@ A few things worth knowing:
 | `!bonus 5000 all` | You and mods | Gives 5,000 points to everyone who has ever earned points, even if they're not here right now. `!bonus 5000 everyone` works too. |
 | `!bonus 5000 @Sam` | You and mods | Gives just Sam 5,000 points. |
 | `!pointevent hunt` | You and mods | Starts the event called hunt. `!pointevent` on its own picks a random one. |
+| `!hunt` | You and mods | Every event gets its own command too, so `!hunt` starts the hunt straight away. |
 
 Don't like a command's name? Rename any of them in the builder.
 
@@ -91,7 +92,9 @@ You start with three, and you can change them, remove them or add your own:
 - **Point Drop**: 1 lucky winner gets 1,000.
 - **Point Rain**: 10 winners get 100 each.
 
-For each one you pick a short name (the bit after `!pointevent`), a title, the prize, how many win and how long people have to join. You can also give it a picture, GIF or video, a sound and its own start message.
+For each one you pick a short name (it becomes its own command, like `!hunt`, and also works after `!pointevent`), a title, the prize, how many win and how long people have to join. You can also give it a picture, GIF or video, a sound and its own start message.
+
+Normally every winner gets the full prize. Switch on **Winners share the prize** and it's split between them instead, so 1,000 with 3 winners is 333 each (and if only 2 join, they get 500 each). Put `{each}` in your winners message to show what each person got.
 
 Winners are picked at random from everyone who joined. Want them to happen by themselves? Set a random event to start every so many minutes while you're live.
 

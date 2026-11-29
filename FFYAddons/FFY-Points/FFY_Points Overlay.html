@@ -71,7 +71,7 @@
     showMedia(d.media);
     playSound(d.sound);
     $("title").textContent = d.title || "Point Event";
-    $("sub").textContent = `${d.winners} winner${d.winners == 1 ? "" : "s"} get ${Number(d.prize).toLocaleString()} ${d.pointsName || "points"}`;
+    $("sub").textContent = `${d.winners} winner${d.winners == 1 ? "" : "s"} ${d.share ? "share" : "get"} ${Number(d.prize).toLocaleString()} ${d.pointsName || "points"}`;
     $("join").textContent = "Type " + (d.join || "!join");
     $("join").classList.remove("hide");
     $("bar").classList.remove("hide");
@@ -94,7 +94,7 @@
     $("bar").classList.add("hide");
     $("count").textContent = "";
     const names = (d.winners || []).map((n) => String(n).replace(/^@/, ""));
-    $("winners").textContent = names.length ? `${names.join(", ")} won ${Number(d.prize).toLocaleString()} ${d.pointsName || "points"}!` : "Nobody joined this time!";
+    $("winners").textContent = names.length ? `${names.join(", ")} won ${Number(d.each != null ? d.each : d.prize).toLocaleString()} ${d.pointsName || "points"}!` : "Nobody joined this time!";
     $("winners").classList.remove("hide");
     card.classList.add("show");
     clearTimeout(hideTimer);
