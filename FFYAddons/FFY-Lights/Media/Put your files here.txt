@@ -1,0 +1,2 @@
+Put your sounds, videos, GIFs and pictures in this folder.
+Then open Dino Lights.html and pick them from the list on each card.

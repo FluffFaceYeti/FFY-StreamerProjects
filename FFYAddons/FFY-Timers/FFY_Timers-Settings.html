@@ -1,0 +1,512 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>FFY_Timers Settings</title>
+<style>
+  :root { --ui: #3fb6ff; --ui-ink: #06121c; --ui-soft: color-mix(in srgb, var(--ui) 60%, #ffffff); }
+  * { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: #3a3a3a #161616; }
+  html { color-scheme: dark; }
+  body { margin: 0; background: #121212; color: #eee; font: 15px/1.45 "Segoe UI", Arial, sans-serif; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 14px 24px; border-bottom: 1px solid #2a2a2a; }
+  h1 { margin: 0; font-size: 22px; color: var(--ui); }
+  header p { margin: 2px 0 0; color: #aaa; }
+  nav { display: flex; gap: 6px; }
+  nav button { padding: 8px 16px; border: 1px solid #333; border-radius: 8px; background: #1c1c1c; color: #ccc; font: 600 14px inherit; cursor: pointer; }
+  nav button.on { background: var(--ui); border-color: var(--ui); color: var(--ui-ink); }
+  .tab { display: none; }
+  .tab.on { display: block; }
+  main { display: grid; grid-template-columns: 420px minmax(0, 1fr); gap: 20px; padding: 18px 24px; }
+  aside { max-height: calc(100vh - 125px); overflow: auto; padding-right: 8px; }
+  .page { max-width: 1000px; margin: 0 auto; padding: 18px 24px 110px; }
+  section { margin-bottom: 14px; padding: 14px; border-radius: 10px; background: #1c1c1c; }
+  h2 { margin: 0 0 10px; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; color: var(--ui-soft); }
+  h3 { margin: 14px 0 4px; font-size: 13px; color: #bbb; text-transform: uppercase; letter-spacing: .8px; }
+  label { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0; }
+  label span { color: #ccc; }
+  input[type=text], input[type=number], input[type=password], select { width: 190px; padding: 6px 8px; border: 1px solid #333; border-radius: 6px; background: #111; color: #eee; font: inherit; }
+  input.wide { width: 100%; }
+  input.time { width: 110px; text-align: right; }
+  input.bad { border-color: #ff6b5a; }
+  input[type=color] { width: 54px; height: 30px; padding: 0; border: 1px solid #333; border-radius: 6px; background: none; cursor: pointer; }
+  input[type=range] { width: 190px; accent-color: var(--ui); }
+  .toggle { position: relative; flex: none; width: 44px; height: 24px; }
+  .toggle input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .toggle i { position: absolute; inset: 0; border-radius: 12px; background: #3a3a3a; pointer-events: none; transition: background .15s; }
+  .toggle i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .15s; }
+  .toggle input:checked + i { background: var(--ui); }
+  .toggle input:checked + i::after { transform: translateX(20px); }
+  .toggle input:focus-visible + i { outline: 2px solid #fff; outline-offset: 2px; }
+  .btn { padding: 7px 14px; border: 0; border-radius: 8px; background: var(--ui); color: var(--ui-ink); font: 700 14px inherit; cursor: pointer; }
+  .btn.grey { background: #333; color: #fff; }
+  .btn.red { background: #5a2323; color: #ffd6d0; }
+  .btn.small { padding: 5px 10px; font-size: 13px; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .note { color: #999; font-size: 13px; margin: 6px 0; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 22px; }
+  .conn { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .dot { width: 11px; height: 11px; border-radius: 50%; background: #c0392b; flex: none; }
+  .dot.on { background: #2ecc71; }
+  .timer { border-left: 4px solid var(--ui); }
+  .timer .top { display: flex; gap: 14px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .timer .top input[data-t="name"] { width: 260px; font-size: 17px; font-weight: 700; }
+  .live { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: #141414; }
+  .clock { min-width: 150px; font: 800 34px Consolas, monospace; color: #fff; }
+  .clock small { display: block; font: 600 12px "Segoe UI", Arial, sans-serif; color: #999; letter-spacing: .6px; text-transform: uppercase; }
+  .field { margin: 10px 0; }
+  .field > span { display: block; margin-bottom: 4px; color: #ccc; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  td { padding: 4px 6px; border-top: 1px solid #2a2a2a; color: #bbb; }
+  td:first-child { color: var(--ui-soft); font-family: Consolas, monospace; white-space: nowrap; }
+  #stageBox { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 10px; border: 1px solid #2a2a2a;
+    background: repeating-conic-gradient(#2b2d36 0 25%, #24262e 0 50%) 0 0 / 48px 48px; }
+  #preview { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; border: 0; transform-origin: 0 0; color-scheme: light; }
+  #linkBox { width: 100%; margin-top: 10px; padding: 6px 8px; border: 1px solid #333; border-radius: 6px; background: #111; color: var(--ui-soft); font: 13px Consolas, monospace; }
+  .ok { color: #7ddc8a; font-weight: 700; visibility: hidden; }
+  .ok.on { visibility: visible; }
+  .savebar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: 14px; align-items: center; padding: 12px 24px; background: #181818ee; border-top: 1px solid #2a2a2a; }
+  #msg { min-height: 20px; color: #bbb; }
+  #msg.good { color: #7ddc8a; }
+  #msg.bad { color: #ff8a7a; }
+  @media (max-width: 1000px) { main { grid-template-columns: 1fr; } aside { max-height: none; } .grid2, .grid3 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>FFY_Timers Settings</h1>
+    <p>Make your timers, decide what adds time, then pick how they look on stream.</p>
+  </div>
+  <nav>
+    <button type="button" class="on" data-tab="timers">Timers</button>
+    <button type="button" data-tab="look">Overlay look</button>
+  </nav>
+</header>
+
+<div class="tab on" id="tab-timers">
+  <div class="page">
+    <section>
+      <h2>Streamer.bot</h2>
+      <div class="conn">
+        <span class="dot" id="dot"></span><b id="connText">Not connected</b>
+        <button class="btn small" id="connect" type="button">Connect</button>
+      </div>
+      <p class="note" id="connHelp">Streamer.bot must be open, with <b>Servers/Clients &gt; WebSocket Server</b> running, and FFY_Timers imported. The address and password are under <b>Overlay look &gt; Streamer.bot connection</b>.</p>
+    </section>
+
+    <section>
+      <h2>Everyone's timers</h2>
+      <div class="grid2">
+        <label><span>Mods can use the timer commands</span><span class="toggle"><input type="checkbox" data-g="modsCanUse"><i></i></span></label>
+      </div>
+      <div class="field"><span>What <code>!timer</code> says in chat</span><input class="wide" type="text" data-g="replyMessage"></div>
+      <p class="note">Times can be typed like <b>5m</b>, <b>1h30m</b>, <b>90s</b> or <b>1:30:00</b>. A plain number means minutes.</p>
+    </section>
+
+    <div id="timers"></div>
+    <div class="row" style="margin-bottom:14px"><button class="btn" id="addTimer" type="button" disabled>Add a timer</button></div>
+
+    <section>
+      <h2>Words you can use in messages</h2>
+      <table>
+        <tr><td>{timer}</td><td>The timer's name</td></tr>
+        <tr><td>{time}</td><td>The time on the clock, like 1:25:03</td></tr>
+        <tr><td>{timeWords}</td><td>The same, in words: 1 hour 25 minutes 3 seconds</td></tr>
+        <tr><td>{added}</td><td>How much time was just added</td></tr>
+        <tr><td>{user}</td><td>Who added it</td></tr>
+        <tr><td>{reason}</td><td>follow, sub, gift, gifts, bits, raid or tip</td></tr>
+        <tr><td>{total}</td><td>All the time added since the last reset</td></tr>
+      </table>
+    </section>
+  </div>
+  <div class="savebar">
+    <span id="msg"></span>
+    <button class="btn grey" id="reload" type="button" disabled>Load from Streamer.bot</button>
+    <button class="btn" id="save" type="button" disabled>Save to Streamer.bot</button>
+  </div>
+</div>
+
+<div class="tab" id="tab-look">
+<main>
+  <aside>
+    <section>
+      <h2>Which timer</h2>
+      <label><span>Timer</span><select id="timerPick"></select></label>
+      <p class="note">One browser source shows one timer. Got two timers? Make a link for each.</p>
+    </section>
+    <section>
+      <h2>What to show</h2>
+      <label><span>Timer name</span><span class="toggle"><input type="checkbox" data-key="showName"><i></i></span></label>
+      <label><span>Box behind it</span><span class="toggle"><input type="checkbox" data-key="showBox"><i></i></span></label>
+      <label><span>"+5m" pop when time is added</span><span class="toggle"><input type="checkbox" data-key="showAdded"><i></i></span></label>
+      <label><span>Shadow on the numbers</span><span class="toggle"><input type="checkbox" data-key="shadow"><i></i></span></label>
+      <label><span>Show hours</span><select data-key="showHours"><option value="auto">Only when there are some</option><option value="always">Always</option></select></label>
+      <label><span>Paused text</span><input type="text" data-key="pausedText"></label>
+      <label><span>Finished text</span><input type="text" data-key="finishedText"></label>
+    </section>
+    <section>
+      <h2>Colours</h2>
+      <label><span>Box</span><input type="color" data-key="background"></label>
+      <label><span>How solid the box is</span><input type="range" min="0" max="100" data-key="opacity"></label>
+      <label><span>Name and accents</span><input type="color" data-key="accent"></label>
+      <label><span>Numbers</span><input type="color" data-key="textColour"></label>
+    </section>
+    <section>
+      <h2>Style</h2>
+      <label><span>Font</span><select data-key="font">
+        <option>Segoe UI</option><option>Arial Black</option><option>Impact</option><option>Georgia</option><option>Trebuchet MS</option><option>Comic Sans MS</option><option>Consolas</option>
+      </select></label>
+      <label><span>Rounded corners</span><input type="range" min="0" max="48" data-key="corners"></label>
+      <label><span>Position</span><select data-key="position">
+        <option value="top-left">Top left</option><option value="top-center">Top middle</option><option value="top-right">Top right</option>
+        <option value="middle-left">Middle left</option><option value="middle-center">Centre</option><option value="middle-right">Middle right</option>
+        <option value="bottom-left">Bottom left</option><option value="bottom-center">Bottom middle</option><option value="bottom-right">Bottom right</option>
+      </select></label>
+      <label><span>Size</span><input type="range" min="40" max="300" step="5" data-key="size"></label>
+    </section>
+    <section>
+      <h2>Streamer.bot connection</h2>
+      <label><span>Address</span><input type="text" data-key="host"></label>
+      <label><span>Port</span><input type="number" data-key="port"></label>
+      <label><span>Endpoint</span><input type="text" data-key="endpoint"></label>
+      <label><span>Password</span><input type="password" data-key="password" autocomplete="off"></label>
+      <p class="note">Address: use 127.0.0.1 if OBS and Streamer.bot are on the same PC. On a dual PC setup, use the IP address of the PC running Streamer.bot, e.g. 192.168.1.20. Copy the port and endpoint from Streamer.bot: Servers/Clients &gt; WebSocket Server, and make sure it's running. Only fill in the password if you switched on Authentication there. It's saved inside the link, so don't share the link.</p>
+    </section>
+    <button class="btn grey" id="reset" type="button">Back to the default look</button>
+  </aside>
+  <div>
+    <div id="stageBox"><iframe id="preview" title="Overlay preview"></iframe></div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn" id="copy" type="button">Copy link for OBS</button>
+      <button class="btn grey" id="play" type="button">Show the "+" pop</button>
+      <span class="ok" id="copied">Copied!</span>
+    </div>
+    <input id="linkBox" type="text" readonly aria-label="Link for OBS">
+    <p class="note">In OBS, add a <b>Browser</b> source, paste this link into <b>URL</b> (leave Local file unticked) and set the size to 1920 x 1080. Changed something here? Copy the link again and paste it over the old one.</p>
+  </div>
+</main>
+</div>
+
+<script>
+const OVERLAY = "FFY_Timers-Overlay.html";
+const STORE = "ffy-timers-overlay-settings";
+const ACTION = "FFY_Timers";
+const CONNECTION = ["host", "port", "endpoint", "password"];
+const DEFAULTS = {
+  host: "127.0.0.1", port: 8080, endpoint: "/", password: "", timer: "",
+  showName: true, showBox: true, showAdded: true, showHours: "auto", pausedText: "Paused", finishedText: "Finished!",
+  background: "#14161c", opacity: 85, accent: "#3fb6ff", textColour: "#ffffff", shadow: true,
+  font: "Segoe UI", corners: 18, position: "top-center", size: 100,
+};
+const RULES = [
+  ["follow", "Each follow"], ["sub1", "Tier 1 sub"], ["sub2", "Tier 2 sub"], ["sub3", "Tier 3 sub"], ["prime", "Prime sub"],
+  ["bits", "Every 100 bits"], ["raid", "Each raid"], ["raidViewer", "Each raiding viewer"], ["tip", "Every 1 tipped (£, $, €)"],
+];
+
+let look = Object.assign({}, DEFAULTS);
+try { Object.assign(look, JSON.parse(localStorage.getItem(STORE) || "{}")); } catch (e) {}
+
+const $ = (id) => document.getElementById(id);
+const inputs = [...document.querySelectorAll("[data-key]")];
+const frame = $("preview");
+
+for (const b of document.querySelectorAll("nav button")) {
+  b.addEventListener("click", () => {
+    document.querySelectorAll("nav button").forEach((x) => x.classList.toggle("on", x === b));
+    document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("on", t.id === "tab-" + b.dataset.tab));
+    if (b.dataset.tab === "look") fitPreview();
+  });
+}
+
+function parseTime(text) {
+  text = String(text == null ? "" : text).trim().toLowerCase();
+  if (!text) return null;
+  let m = text.match(/^(\d+):(\d{1,2})(?::(\d{1,2}))?$/);
+  if (m) return m[3] !== undefined ? +m[1] * 3600 + +m[2] * 60 + +m[3] : +m[1] * 60 + +m[2];
+  if (/^\d+(\.\d+)?$/.test(text)) return Math.round(parseFloat(text) * 60 * 1000) / 1000;
+  const re = /(\d+(?:\.\d+)?)\s*(hours|hour|hrs|hr|h|minutes|minute|mins|min|m|seconds|second|secs|sec|s)/g;
+  if (text.replace(re, "").trim()) return null;
+  let total = 0, any = false;
+  for (const p of text.matchAll(re)) { any = true; const n = parseFloat(p[1]), u = p[2]; total += u[0] === "h" ? n * 3600 : u[0] === "m" ? n * 60 : n; }
+  return any ? Math.round(total * 1000) / 1000 : null;
+}
+function fmt(secs) {
+  secs = Math.max(0, Number(secs) || 0);
+  if (secs > 0 && secs < 1) return secs + "s";
+  const whole = Math.round(secs), h = Math.floor(whole / 3600), m = Math.floor(whole / 60) % 60, s = whole % 60;
+  return [h ? h + "h" : "", m ? m + "m" : "", s ? s + "s" : ""].filter(Boolean).join(" ") || "0";
+}
+function clock(ms, mode) {
+  const secs = mode === "up" ? Math.floor(Math.max(0, ms) / 1000) : Math.ceil(Math.max(0, ms) / 1000);
+  const h = Math.floor(secs / 3600), m = Math.floor(secs / 60) % 60, s = secs % 60, two = (n) => String(n).padStart(2, "0");
+  return (h ? h + ":" + two(m) : m) + ":" + two(s);
+}
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+function toggle(attr, on) { return '<span class="toggle"><input type="checkbox" ' + attr + (on ? " checked" : "") + '><i></i></span>'; }
+function say(text, kind) { const m = $("msg"); m.textContent = text || ""; m.className = kind || ""; }
+
+function showLook() {
+  for (const input of inputs) {
+    if (input.type === "checkbox") input.checked = !!look[input.dataset.key];
+    else input.value = look[input.dataset.key];
+  }
+}
+function link() {
+  const url = new URL(OVERLAY, location.href);
+  for (const key of Object.keys(DEFAULTS)) {
+    if (key === "password" && !look.password) continue;
+    if (key === "timer" && !look.timer) continue;
+    url.searchParams.set(key, look[key]);
+  }
+  return url.href;
+}
+function sample() {
+  const t = cfg && (cfg.timers.find((x) => x.id === look.timer) || cfg.timers[0]);
+  if (!t) return null;
+  const live = liveState[t.id];
+  return { name: t.name, mode: t.mode, value: live ? currentMs(t, live) : t.start * 1000, since: Date.now(), running: true, finished: false };
+}
+function post(kind) { if (frame.contentWindow) frame.contentWindow.postMessage({ ffyPreview: kind, settings: look, sample: sample() }, "*"); }
+function lookChanged() {
+  try { localStorage.setItem(STORE, JSON.stringify(look)); } catch (e) {}
+  $("linkBox").value = link();
+  post("settings");
+}
+for (const input of inputs) {
+  input.addEventListener("input", () => {
+    const key = input.dataset.key;
+    look[key] = input.type === "checkbox" ? input.checked : typeof DEFAULTS[key] === "number" ? Number(input.value) : input.value;
+    lookChanged();
+  });
+  if (CONNECTION.includes(input.dataset.key)) input.addEventListener("change", () => connect());
+}
+$("timerPick").addEventListener("change", () => { look.timer = $("timerPick").value; lookChanged(); });
+$("play").addEventListener("click", () => post("play"));
+$("reset").addEventListener("click", () => {
+  const keep = {};
+  for (const key of CONNECTION.concat(["timer"])) keep[key] = look[key];
+  look = Object.assign({}, DEFAULTS, keep);
+  showLook();
+  lookChanged();
+});
+$("copy").addEventListener("click", async () => {
+  const box = $("linkBox");
+  box.select();
+  let done = false;
+  try { await navigator.clipboard.writeText(box.value); done = true; } catch (e) { done = document.execCommand("copy"); }
+  const copied = $("copied");
+  copied.textContent = done ? "Copied!" : "Press Ctrl+C to copy";
+  copied.classList.add("on");
+  setTimeout(() => copied.classList.remove("on"), 2500);
+});
+function fitPreview() { frame.style.transform = "scale(" + ($("stageBox").clientWidth / 1920) + ")"; }
+new ResizeObserver(fitPreview).observe($("stageBox"));
+frame.addEventListener("load", () => post("settings"));
+frame.src = OVERLAY + "?demo=1";
+showLook();
+$("linkBox").value = link();
+
+let cfg = null, dirty = false, liveState = {}, offset = 0;
+
+function renderPick() {
+  const sel = $("timerPick");
+  const list = cfg ? cfg.timers : [];
+  sel.innerHTML = list.map((t) => '<option value="' + esc(t.id) + '">' + esc(t.name) + "</option>").join("") || '<option value="">Connect to see your timers</option>';
+  if (look.timer && list.some((t) => t.id === look.timer)) sel.value = look.timer;
+  else if (list.length) { look.timer = list[0].id; sel.value = look.timer; lookChanged(); }
+}
+
+function renderTimers() {
+  $("timers").innerHTML = cfg.timers.map((t, i) => {
+    const rules = RULES.map(([k, label]) => '<label><span>' + esc(label) + '</span><input class="time" type="text" data-r="' + k + '" value="' + esc(t.rules[k] ? fmt(t.rules[k]) : "0") + '"></label>').join("");
+    return '<section class="timer" data-i="' + i + '">' +
+      '<div class="top"><input type="text" data-t="name" value="' + esc(t.name) + '" aria-label="Timer name">' +
+      '<div class="row"><select data-t="mode"><option value="down"' + (t.mode !== "up" ? " selected" : "") + '>Counts down</option><option value="up"' + (t.mode === "up" ? " selected" : "") + '>Counts up</option></select>' +
+      '<button class="btn small red" type="button" data-del>Delete</button></div></div>' +
+      '<div class="live" data-live="' + esc(t.id) + '"><div class="clock"><small>On the clock</small><span data-clock>-</span></div>' +
+      '<button class="btn small" type="button" data-op="start">Start</button>' +
+      '<button class="btn small grey" type="button" data-op="pause">Pause</button>' +
+      '<button class="btn small grey" type="button" data-op="reset">Reset</button>' +
+      '<input class="time" type="text" data-amount placeholder="10m">' +
+      '<button class="btn small grey" type="button" data-op="add">Add</button>' +
+      '<button class="btn small grey" type="button" data-op="remove">Take off</button>' +
+      '<button class="btn small grey" type="button" data-op="set">Set to</button></div>' +
+      '<div class="grid2">' +
+      '<label><span>' + (t.mode === "up" ? "Starts at" : "Starting time") + '</span><input class="time" type="text" data-tt="start" value="' + esc(t.mode === "up" ? "0" : fmt(t.start)) + '"' + (t.mode === "up" ? " disabled" : "") + '></label>' +
+      '<label><span>Most it can show (empty = no limit)</span><input class="time" type="text" data-tt="max" value="' + esc(t.max ? fmt(t.max) : "") + '"></label>' +
+      '<label><span>Start it when I go live</span>' + toggle('data-t="autoStart"', t.autoStart) + '</label>' +
+      '<label><span>Pause it when I go offline</span>' + toggle('data-t="autoPause"', t.autoPause) + '</label>' +
+      '<label><span>Only add time while it\'s running</span>' + toggle('data-t="onlyWhileRunning"', t.onlyWhileRunning) + '</label>' +
+      '<label><span>Say in chat when time is added</span>' + toggle('data-t="announce"', t.announce) + '</label>' +
+      '</div>' +
+      '<h3>What adds time (0 = nothing)</h3><div class="grid3">' + rules + '</div>' +
+      '<div class="field"><span>Chat message when time is added</span><input class="wide" type="text" data-t="addedMessage" value="' + esc(t.addedMessage) + '"></div>' +
+      (t.mode === "up" ? "" :
+      '<div class="field"><span>Chat message when it hits zero (empty = say nothing)</span><input class="wide" type="text" data-t="finishMessage" value="' + esc(t.finishMessage) + '"></div>' +
+      '<div class="field"><span>Streamer.bot action to run when it hits zero (optional, type its exact name)</span><input class="wide" type="text" data-t="finishAction" value="' + esc(t.finishAction) + '"></div>') +
+      '<p class="note">Chat commands for this one: <code>!timer ' + esc(slug(t.name)) + '</code>, <code>!timeradd 5m ' + esc(slug(t.name)) + '</code> and so on. With only one timer you can leave the name off.</p>' +
+      '</section>';
+  }).join("");
+  tick();
+}
+
+function slug(s) { return String(s || "").toLowerCase().replace(/[^a-z0-9]/g, ""); }
+
+function render() {
+  document.querySelectorAll("[data-g]").forEach((el) => { if (el.type === "checkbox") el.checked = !!cfg[el.dataset.g]; else el.value = cfg[el.dataset.g]; });
+  renderTimers();
+  renderPick();
+  $("addTimer").disabled = !ready;
+}
+
+function currentMs(t, s) {
+  if (!s.running) return Math.max(0, s.value);
+  const passed = Math.max(0, Date.now() + offset - s.since);
+  return t.mode === "up" ? s.value + passed : Math.max(0, s.value - passed);
+}
+function tick() {
+  if (!cfg) return;
+  for (const el of document.querySelectorAll("[data-live]")) {
+    const s = liveState[el.dataset.live], t = cfg.timers.find((x) => x.id === el.dataset.live);
+    const c = el.querySelector("[data-clock]");
+    if (!s || !t) { c.textContent = dirty ? "Save first" : "-"; continue; }
+    c.textContent = clock(currentMs(t, s), t.mode) + (s.finished ? " done" : !s.running ? " paused" : "");
+  }
+}
+setInterval(tick, 250);
+
+function mark() { dirty = true; say("Not saved yet.", ""); }
+
+document.addEventListener("input", (ev) => {
+  if (!cfg) return;
+  const el = ev.target;
+  if (el.dataset.g) { cfg[el.dataset.g] = el.type === "checkbox" ? el.checked : el.value; mark(); return; }
+  const card = el.closest && el.closest(".timer");
+  if (!card) return;
+  const t = cfg.timers[+card.dataset.i];
+  if (el.dataset.t) {
+    t[el.dataset.t] = el.type === "checkbox" ? el.checked : el.value;
+    mark();
+    if (el.dataset.t === "mode") renderTimers();
+    if (el.dataset.t === "name") renderPick();
+  } else if (el.dataset.tt || el.dataset.r) {
+    const v = el.value.trim() === "" ? 0 : parseTime(el.value);
+    el.classList.toggle("bad", v === null);
+    if (v === null) return;
+    if (el.dataset.tt) t[el.dataset.tt] = Math.round(v); else t.rules[el.dataset.r] = v;
+    mark();
+  }
+});
+
+document.addEventListener("click", (ev) => {
+  const el = ev.target;
+  const card = el.closest && el.closest(".timer");
+  if (el.dataset.del !== undefined && card) {
+    const t = cfg.timers[+card.dataset.i];
+    if (!confirm("Delete the " + t.name + " timer? Its time is thrown away when you save.")) return;
+    cfg.timers.splice(+card.dataset.i, 1); renderTimers(); renderPick(); mark();
+  }
+  if (el.dataset.op && card) {
+    const t = cfg.timers[+card.dataset.i];
+    if (dirty) return say("Save first, then use the buttons.", "bad");
+    let seconds = 0;
+    if (["add", "remove", "set"].includes(el.dataset.op)) {
+      const v = parseTime(card.querySelector("[data-amount]").value);
+      if (v === null) { card.querySelector("[data-amount]").classList.add("bad"); return say("Type a time first, like 10m.", "bad"); }
+      card.querySelector("[data-amount]").classList.remove("bad");
+      seconds = Math.round(v);
+    }
+    if (!doAction({ ffyTimersDo: JSON.stringify({ id: t.id, op: el.dataset.op, seconds }) })) say("Connect to Streamer.bot first.", "bad");
+  }
+});
+
+$("addTimer").addEventListener("click", () => {
+  if (!cfg) return;
+  let n = cfg.timers.length + 1, id = "t" + n;
+  while (cfg.timers.some((t) => t.id === id)) id = "t" + (++n);
+  cfg.timers.push({ id, name: "Timer " + n, mode: "down", start: 3600, max: 0, onlyWhileRunning: false, autoStart: false, autoPause: true, announce: false,
+    addedMessage: "{added} added to the {timer} thanks to {user}! {time} on the clock.", finishMessage: "The {timer} has finished!", finishAction: "",
+    rules: { follow: 30, sub1: 300, sub2: 600, sub3: 1500, prime: 300, bits: 60, raid: 0, raidViewer: 10, tip: 60 } });
+  renderTimers(); renderPick(); mark();
+});
+
+$("save").addEventListener("click", () => {
+  if (!cfg) return;
+  if (document.querySelector("#timers input.bad")) return say("One of the times doesn't make sense (it's outlined red).", "bad");
+  if (doAction({ ffyTimersSave: JSON.stringify(cfg) })) { say("Saving...", ""); saveTimer = setTimeout(() => say("Streamer.bot didn't answer. Is FFY_Timers imported and switched on?", "bad"), 5000); }
+  else say("Not connected to Streamer.bot.", "bad");
+});
+$("reload").addEventListener("click", () => { dirty = false; ask(); });
+$("connect").addEventListener("click", () => connect());
+
+let ws = null, ready = false, reqN = 0, retry = 0, saveTimer = 0, askTimer = 0;
+function setConn(on, text) {
+  ready = on;
+  $("dot").classList.toggle("on", on);
+  $("connText").textContent = text;
+  $("save").disabled = !on || !cfg;
+  $("reload").disabled = !on;
+  $("addTimer").disabled = !on || !cfg;
+  $("connHelp").style.display = on ? "none" : "";
+}
+function wsSend(o) { if (ws && ws.readyState === 1) { o.id = "fft" + (++reqN); ws.send(JSON.stringify(o)); return true; } return false; }
+function doAction(a) { return ready && wsSend({ request: "DoAction", action: { name: ACTION }, args: a }); }
+function ask() {
+  clearTimeout(askTimer);
+  if (!doAction({ ffyTimersGet: "1" })) return;
+  say("Getting your timers from Streamer.bot...", "");
+  askTimer = setTimeout(() => say("Streamer.bot didn't answer. Import the newest FFY_Timers file and make sure the action is switched on.", "bad"), 5000);
+}
+async function sha256(text) {
+  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return btoa(String.fromCharCode(...new Uint8Array(bytes)));
+}
+function connect() {
+  clearTimeout(retry);
+  if (ws) { ws.onclose = null; try { ws.close(); } catch (e) {} }
+  setConn(false, "Connecting...");
+  const address = "ws://" + (look.host === "0.0.0.0" ? "127.0.0.1" : look.host) + ":" + look.port + (look.endpoint || "/");
+  let hello = false;
+  try { ws = new WebSocket(address); } catch (e) { setConn(false, "Can't connect to " + address); return; }
+  const subscribe = () => { if (ready) return; wsSend({ request: "Subscribe", events: { General: ["Custom"] } }); setConn(true, "Connected to Streamer.bot"); if (!dirty) ask(); };
+  ws.onopen = () => setTimeout(() => { if (!hello) subscribe(); }, 1500);
+  ws.onclose = () => { setConn(false, "Not connected (trying again...)"); retry = setTimeout(connect, 5000); };
+  ws.onmessage = async (ev) => {
+    let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+    if (m.op !== undefined && m.d) { ws.onclose = null; ws.close(); setConn(false, "That port is OBS's WebSocket. Use Streamer.bot's port (usually 8080)."); return; }
+    if (m.request === "Hello") {
+      hello = true;
+      if (m.authentication) {
+        if (!look.password) { setConn(false, "Streamer.bot wants a password. Add it under Overlay look."); return; }
+        const secret = await sha256(look.password + m.authentication.salt);
+        wsSend({ request: "Authenticate", authentication: await sha256(secret + m.authentication.challenge) });
+        setTimeout(subscribe, 400);
+      } else subscribe();
+      return;
+    }
+    if (m.event && m.event.source === "General" && m.event.type === "Custom") {
+      let d = m.data;
+      if (typeof d === "string") { try { d = JSON.parse(d); } catch (e) { return; } }
+      if (d && d.data && !d.ffyTimers) d = d.data;
+      if (!d || !d.ffyTimers) return;
+      if (d.ffyTimers === "error") { clearTimeout(saveTimer); say(d.message || "Streamer.bot couldn't save that.", "bad"); return; }
+      if (d.now) offset = d.now - Date.now();
+      if (Array.isArray(d.timers)) { liveState = {}; for (const s of d.timers) liveState[s.id] = s; }
+      if (d.ffyTimers === "state") { tick(); return; }
+      if (d.ffyTimers === "settings" && dirty) return;
+      clearTimeout(askTimer); clearTimeout(saveTimer);
+      cfg = d.settings; dirty = false;
+      render();
+      setConn(true, "Connected to Streamer.bot");
+      say(d.ffyTimers === "saved" ? "Saved! Streamer.bot is using these now." : "Your timers are loaded.", "good");
+      post("settings");
+    }
+  };
+}
+window.addEventListener("beforeunload", (e) => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+connect();
+</script>
+</body>
+</html>

@@ -1,0 +1,235 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>FFY_Timers Overlay</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+  #stage { position: fixed; inset: 0; display: flex; padding: 48px; }
+  #wrap { position: relative; transform: scale(var(--scale)); transform-origin: var(--origin); }
+  #box { display: flex; flex-direction: column; align-items: center; padding: 14px 34px 18px; border-radius: var(--radius); background: var(--background); font-family: var(--font); visibility: hidden; }
+  #box.on { visibility: visible; }
+  #box.plain { padding: 0; background: none; }
+  #name { color: var(--accent); font-size: 26px; font-weight: 800; letter-spacing: 3px; text-transform: uppercase; }
+  #time { color: var(--text); font-size: 96px; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; text-shadow: var(--shadow); white-space: nowrap; }
+  #note { color: var(--accent); font-size: 22px; font-weight: 700; min-height: 0; }
+  #note:empty { display: none; }
+  #box.paused #time { opacity: .55; }
+  #plus { position: absolute; right: -10px; top: -14px; padding: 4px 12px; border-radius: 999px; background: var(--accent); color: var(--background-solid); font: 800 26px var(--font); opacity: 0; pointer-events: none; white-space: nowrap; }
+  #plus.go { animation: plus 2.6s ease-out; }
+  @keyframes plus { 0% { opacity: 0; transform: translateY(14px) scale(.7); } 12% { opacity: 1; transform: none; } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(-26px); } }
+  .hidden { display: none !important; }
+  #status { position: fixed; left: 12px; bottom: 10px; padding: 5px 9px; border-radius: 6px; background: rgba(0, 0, 0, .75); color: #ffb4a0; font: 14px "Segoe UI", Arial, sans-serif; }
+  #status:empty { display: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="wrap">
+    <div id="box">
+      <div id="name"></div>
+      <div id="time">0:00</div>
+      <div id="note"></div>
+    </div>
+    <div id="plus"></div>
+  </div>
+</div>
+<div id="status"></div>
+<script>
+const SETTINGS = {
+  host: "127.0.0.1",
+  port: 8080,
+  endpoint: "/",
+  password: "",
+  timer: "",
+  showName: true,
+  showBox: true,
+  showAdded: true,
+  showHours: "auto",
+  pausedText: "Paused",
+  finishedText: "Finished!",
+  background: "#14161c",
+  opacity: 85,
+  accent: "#3fb6ff",
+  textColour: "#ffffff",
+  shadow: true,
+  font: "Segoe UI",
+  corners: 18,
+  position: "top-center",
+  size: 100,
+};
+
+const FONTS = { "Segoe UI": '"Segoe UI", Arial, sans-serif', "Arial Black": '"Arial Black", Arial, sans-serif', "Impact": 'Impact, "Arial Black", sans-serif', "Georgia": 'Georgia, serif', "Trebuchet MS": '"Trebuchet MS", Arial, sans-serif', "Comic Sans MS": '"Comic Sans MS", cursive', "Consolas": 'Consolas, monospace' };
+const VERTICAL = { top: "flex-start", middle: "center", bottom: "flex-end" };
+const HORIZONTAL = { left: "flex-start", center: "center", right: "flex-end" };
+
+const params = new URLSearchParams(location.search);
+for (const key of Object.keys(SETTINGS)) {
+  if (!params.has(key)) continue;
+  const value = params.get(key);
+  SETTINGS[key] = typeof SETTINGS[key] === "number" ? Number(value) : typeof SETTINGS[key] === "boolean" ? value !== "false" && value !== "0" : value;
+}
+const DEMO = params.get("demo");
+
+const $ = (id) => document.getElementById(id);
+let timer = null, offset = 0, lastAddSeen = 0, asked = 0;
+
+function hexToRgba(hex, percent) {
+  const m = /^#([0-9a-f]{6})$/i.exec(hex) || [0, "14161c"];
+  const n = parseInt(m[1], 16);
+  return "rgba(" + (n >> 16) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + Math.max(0, Math.min(100, percent)) / 100 + ")";
+}
+
+function applySettings() {
+  const s = SETTINGS, root = document.documentElement.style;
+  const [v, h] = String(s.position).split("-");
+  const across = HORIZONTAL[h] ? h : "center", down = VERTICAL[v] ? v : "top";
+  $("stage").style.alignItems = VERTICAL[down];
+  $("stage").style.justifyContent = HORIZONTAL[across];
+  root.setProperty("--origin", (down === "middle" ? "center" : down) + " " + across);
+  root.setProperty("--scale", Math.max(10, Number(s.size) || 100) / 100);
+  root.setProperty("--background", hexToRgba(s.background, s.opacity));
+  root.setProperty("--background-solid", hexToRgba(s.background, 100));
+  root.setProperty("--accent", s.accent);
+  root.setProperty("--text", s.textColour);
+  root.setProperty("--shadow", s.shadow ? "0 3px 14px rgba(0,0,0,.55)" : "none");
+  root.setProperty("--font", FONTS[s.font] || FONTS["Segoe UI"]);
+  root.setProperty("--radius", Math.max(0, Number(s.corners) || 0) + "px");
+  $("box").classList.toggle("plain", !s.showBox);
+  draw();
+}
+
+function current(t) {
+  if (!t) return 0;
+  if (!t.running) return Math.max(0, t.value);
+  const passed = Math.max(0, Date.now() + offset - t.since);
+  return t.mode === "up" ? t.value + passed : Math.max(0, t.value - passed);
+}
+
+function clock(ms, mode) {
+  const secs = mode === "up" ? Math.floor(Math.max(0, ms) / 1000) : Math.ceil(Math.max(0, ms) / 1000);
+  const h = Math.floor(secs / 3600), m = Math.floor(secs / 60) % 60, s = secs % 60;
+  const two = (n) => String(n).padStart(2, "0");
+  if (h > 0 || SETTINGS.showHours === "always") return h + ":" + two(m) + ":" + two(s);
+  return m + ":" + two(s);
+}
+
+function words(ms) {
+  const secs = Math.round(ms / 1000), h = Math.floor(secs / 3600), m = Math.floor(secs / 60) % 60, s = secs % 60;
+  return [h ? h + "h" : "", m ? m + "m" : "", s || (!h && !m) ? s + "s" : ""].filter(Boolean).join(" ");
+}
+
+function draw() {
+  const box = $("box");
+  if (!timer) { box.classList.remove("on"); return; }
+  box.classList.add("on");
+  $("name").textContent = timer.name || "";
+  $("name").classList.toggle("hidden", !SETTINGS.showName || !timer.name);
+  $("time").textContent = clock(current(timer), timer.mode);
+  const paused = !timer.running && !timer.finished;
+  box.classList.toggle("paused", paused);
+  $("note").textContent = timer.finished ? SETTINGS.finishedText : paused ? SETTINGS.pausedText : "";
+  if (timer.mode !== "up" && timer.running && !timer.finished && current(timer) <= 0 && Date.now() - asked > 3000) {
+    asked = Date.now();
+    send({ request: "DoAction", action: { name: "FFY_Timers" }, args: { ffyTimersTick: "1" } });
+  }
+}
+
+function plus(ms) {
+  if (!SETTINGS.showAdded || !(ms > 0)) return;
+  const p = $("plus");
+  p.textContent = "+" + words(ms);
+  p.classList.remove("go");
+  void p.offsetWidth;
+  p.classList.add("go");
+}
+
+function pick(list) {
+  if (!Array.isArray(list) || !list.length) return null;
+  const want = String(SETTINGS.timer || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  if (!want) return list[0];
+  return list.find((t) => t.id === want || String(t.name || "").toLowerCase().replace(/[^a-z0-9]/g, "") === want) || null;
+}
+
+function handle(d) {
+  if (!d || !d.ffyTimers || !Array.isArray(d.timers)) return;
+  if (d.now) offset = d.now - Date.now();
+  const t = pick(d.timers);
+  if (!t) { timer = null; status(SETTINGS.timer ? "No timer called \"" + SETTINGS.timer + "\". Check the name in FFY_Timers-Settings.html." : ""); draw(); return; }
+  status("");
+  const fresh = timer === null;
+  timer = t;
+  if (!fresh && t.lastAddAt && t.lastAddAt !== lastAddSeen && Date.now() + offset - t.lastAddAt < 10000) plus(t.lastAdd);
+  lastAddSeen = t.lastAddAt || 0;
+  draw();
+}
+
+setInterval(draw, 200);
+
+let socket = null, helloTimer = 0;
+function status(text) { $("status").textContent = text || ""; }
+function send(message) { if (socket && socket.readyState === 1) socket.send(JSON.stringify(message)); }
+function ready() {
+  send({ request: "Subscribe", id: "ffy-timers-sub", events: { General: ["Custom"] } });
+  send({ request: "DoAction", id: "ffy-timers-ask", action: { name: "FFY_Timers" }, args: { ffyTimersTick: "1" } });
+  status("");
+}
+async function sha256(text) {
+  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return btoa(String.fromCharCode(...new Uint8Array(bytes)));
+}
+function connect() {
+  const address = "ws://" + (SETTINGS.host === "0.0.0.0" ? "127.0.0.1" : SETTINGS.host) + ":" + SETTINGS.port + (SETTINGS.endpoint || "/");
+  try { socket = new WebSocket(address); } catch (e) { status("Can't connect to " + address); setTimeout(connect, 5000); return; }
+  status("Connecting to Streamer.bot at " + address + "...");
+  socket.onopen = () => { helloTimer = setTimeout(ready, 1500); };
+  socket.onmessage = async (e) => {
+    let m; try { m = JSON.parse(e.data); } catch { return; }
+    if (m.op !== undefined && m.d) {
+      clearTimeout(helloTimer);
+      status("Port " + SETTINGS.port + " is OBS's WebSocket, not Streamer.bot's. Use the port from Streamer.bot: Servers/Clients > WebSocket Server (usually 8080).");
+      socket.onclose = null; socket.close();
+      return;
+    }
+    if (m.request === "Hello") {
+      clearTimeout(helloTimer);
+      if (m.authentication) {
+        if (!SETTINGS.password) { status("Streamer.bot wants a password. Add it in FFY_Timers-Settings.html and copy the link again."); return; }
+        const secret = await sha256(SETTINGS.password + m.authentication.salt);
+        send({ request: "Authenticate", id: "ffy-timers-auth", authentication: await sha256(secret + m.authentication.challenge) });
+        return;
+      }
+      ready();
+      return;
+    }
+    if (m.id === "ffy-timers-auth") { if (m.status === "ok") ready(); else status("Streamer.bot said the password is wrong."); return; }
+    if (m.event && m.event.source === "General" && m.event.type === "Custom") {
+      let d = m.data;
+      if (typeof d === "string") { try { d = JSON.parse(d); } catch { return; } }
+      if (d && d.data && !d.ffyTimers) d = d.data;
+      handle(d);
+    }
+  };
+  socket.onclose = () => {
+    clearTimeout(helloTimer);
+    status("Can't reach Streamer.bot at " + address + ". Is its WebSocket Server running?");
+    setTimeout(connect, 5000);
+  };
+}
+
+applySettings();
+if (DEMO) {
+  const sample = { id: "t1", name: "Subathon", mode: "down", value: 3 * 3600000 + 25 * 60000 + 12000, since: Date.now(), running: true, finished: false, lastAdd: 0, lastAddAt: 0 };
+  handle({ ffyTimers: "state", now: Date.now(), timers: [sample] });
+  window.addEventListener("message", (e) => {
+    if (!e.data || !e.data.ffyPreview) return;
+    Object.assign(SETTINGS, e.data.settings || {});
+    if (e.data.sample) { timer = Object.assign({}, timer, e.data.sample); }
+    applySettings();
+    if (e.data.ffyPreview === "play") plus(300000);
+  });
+} else connect();
+</script>
+</body>
+</html>

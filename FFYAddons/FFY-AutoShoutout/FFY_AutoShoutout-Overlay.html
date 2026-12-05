@@ -134,14 +134,14 @@ function applySettings() {
 function fill(d) {
   if (!d) return;
   const s = SETTINGS;
-  $("label").textContent = s.label;
+  $("label").textContent = d.label || s.label;
   $("message").textContent = d.message || "";
   $("gameName").textContent = d.game || "";
   $("followageText").textContent = d.followage || "";
   $("link").textContent = (d.link || "").replace(/^https?:\/\//, "");
   $("initial").textContent = (d.user || "?").charAt(0).toUpperCase();
   $("picture").classList.toggle("hidden", !s.showPicture);
-  $("label").classList.toggle("hidden", !s.showLabel || !s.label);
+  $("label").classList.toggle("hidden", !s.showLabel || !(d.label || s.label));
   $("message").classList.toggle("hidden", !s.showMessage);
   $("game").classList.toggle("hidden", !s.showGame || !d.game);
   $("followage").classList.toggle("hidden", !s.showFollowage || !d.followage);

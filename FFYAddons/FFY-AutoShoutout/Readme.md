@@ -1,56 +1,92 @@
 # FFY_AutoShoutout
 
-Give your friends a shoutout automatically. Add their names, and the first time each of them chats during your stream, they get a shoutout in chat, on an OBS overlay, or both.
+Shout people out automatically. Your friends get one the first time they chat each stream, and you can also shout out raiders, new followers, subs, gifters and people cheering bits. Every one of those has its own switch, its own message and its own overlay line, so you decide exactly who gets what.
 
 ```
 Bob: hey hey!
 Chat: Go check out @Bob at https://twitch.tv/bob! They were last playing Sea of Thieves.
-Bob: how's the stream going?
-(nothing, Bob has had their shoutout for this stream)
+(BigStreamer raids with 12 viewers)
+Chat: Thank you for the raid @BigStreamer! Go give them a follow at https://twitch.tv/bigstreamer, they were playing Minecraft.
 ```
 
 - Works on its own. You don't need FFY Commands.
-- Works on **Twitch, Kick and YouTube**.
-- Give anyone their **own custom message**.
-- Keep it in chat, or switch on the **OBS overlay** and pick its colours and what it shows.
+- Works on **Twitch, Kick and YouTube** (raids, subs, gifts and bits are Twitch, plus Kick follows, subs and gifts).
+- Everything is set up on a **settings page**. No code to edit, and no re-importing when you change something.
+- Show it in chat, on the **OBS overlay**, with Twitch's own **/shoutout**, or any mix of the three.
 
 On the overlay it looks like this:
 
 ```
-Please send some love to Bob!
-Last playing: Sea of Thieves
-Followage: 6 years 2 months
-twitch.tv/bob
+RAID
+BigStreamer raided with 12!
+Last playing: Minecraft
+Followage: 2 years 3 months
+twitch.tv/bigstreamer
 ```
 
 ---
 
 ## Installing
 
-1. Download the **`FFY_AutoShoutout`** file from this page.
-2. In Streamer.bot, click **Import** in the bar at the top, drag and drop the file into the box, and click **Import**.
-3. Open the **FFY_AutoShoutout** action in the **Actions** tab, double-click its **Execute C# Code** sub-action, and add your people (see below).
-4. Click **Save and Compile**.
+1. Download all three files from this page: **`FFY_AutoShoutout`**, **`FFY_AutoShoutout-Settings.html`** and **`FFY_AutoShoutout-Overlay.html`**. Keep them in the same folder.
+2. In Streamer.bot, click **Import** in the bar at the top, drag and drop the **`FFY_AutoShoutout`** file into the box, and click **Import**.
+3. In Streamer.bot, go to **Servers/Clients > WebSocket Server** and make sure it's running. That's how the settings page and the overlay talk to it.
+4. Open **`FFY_AutoShoutout-Settings.html`** in your browser. It connects to Streamer.bot by itself and loads your settings.
 
-The chat and Stream Online / Offline triggers for Twitch, Kick and YouTube are already set up.
+All the triggers (chat, follows, subs, gifts, bits, raids, going live and going offline) are already set up for you.
+
+### Coming from the old version?
+
+The old version kept your list inside the code, and importing the new one replaces that code. So grab your list first:
+
+1. Before you import, open the old **FFY_AutoShoutout** action, double-click its **Execute C# Code** sub-action and copy everything in there.
+2. Import the new file over the top. You don't need to delete the old one first.
+3. Open the settings page, click **Had the old version? Bring your list over**, paste it in and click **Bring them over**.
+4. Click **Save to Streamer.bot**.
+
+Your people, their own messages and your old switches all come across. Anyone who already had their shoutout this stream won't get a second one.
 
 ---
 
-## Adding people
+## The settings page
 
-Everything you edit is at the very top of the code, in the `Settings` part. Replace the two examples with your own people, one line each:
+### The basics
 
-```csharp
-Shoutout("Bob");
-Shoutout("Mia");
-Shoutout("Sam", "Everybody give {user} a follow, they're the best baker on Twitch! {link}");
-```
+| Setting | What it does |
+|---|---|
+| Only while I'm live | Shoutouts only happen while you're streaming. |
+| One shoutout per person per stream | If Bob chats, then raids you later, they only get the one shoutout. Switch it off and the raid gets its own. |
+| Same stream if I'm back within | If your stream drops and comes back within this many minutes, it counts as the same stream, so nobody gets shouted out twice. |
+| When there's no game, say | Fills in `{game}` and `{title}` when someone hasn't set one, so nothing's left blank. |
+| Never shout out these | Bots and anyone else you want left out. A few common bots are already in there. |
 
-- `Shoutout("Bob");` uses the default message.
-- `Shoutout("Sam", "...");` gives them their own message.
-- Capital letters and a leading `@` don't matter.
+### Your people
 
-After any change, click **Save and Compile**.
+Type in your friends' names. Leave the message box empty to use the Friends message, or give someone their own. Capital letters and a leading `@` don't matter.
+
+### The cards
+
+Each kind of shoutout has its own card. Flip the switch at the top to turn it on and the settings open up.
+
+| Card | When it happens |
+|---|---|
+| **Friends** | Someone on your list chats for the first time this stream. |
+| **Anyone who streams** | Anyone who has streamed on Twitch chats for the first time this stream. Handy if you like shouting out every streamer who stops by. Twitch only. |
+| **Raids** | Someone raids you. You can set the smallest raid that counts. |
+| **New followers** | Someone follows. |
+| **New subs** | Someone subscribes for the first time. |
+| **Resubs** | Someone shares their resub. You can set the fewest months. |
+| **Gifted subs** | Someone gifts subs. Anonymous gifts are skipped, and a gift bomb is one shoutout, not one per sub. |
+| **Bits** | Someone cheers. You can set the fewest bits. |
+
+On every card you can choose:
+
+- **Message in chat**, **Show on the overlay** and **Twitch /shoutout too**
+- **Only people who stream**, so a follow from someone who has never gone live doesn't get a shoutout (Twitch only, it checks they've set a game before)
+- **Wait before the shoutout**, so it doesn't land on top of your raid alert
+- the **chat message**, the **overlay line** and the **overlay heading**
+
+Click **Save to Streamer.bot** when you're done. It works straight away.
 
 ### Words you can use in a message
 
@@ -60,27 +96,15 @@ After any change, click **Save and Compile**.
 | `{link}` | Their channel link |
 | `{game}` | What they last played (Twitch only) |
 | `{title}` | Their stream title (Twitch only) |
+| `{viewers}` | How many viewers came with a raid |
+| `{bits}` | How many bits they cheered |
+| `{gifts}` | How many subs they gifted |
+| `{months}` | How many months they've been subscribed |
+| `{tier}` | Tier 1, Tier 2, Tier 3 or Prime |
 
-Change `DefaultMessage` to change the chat message for everyone without their own. `NoGameText` fills in `{game}` and `{title}` when there isn't one, so nothing is left blank.
+### Twitch /shoutout
 
-`OverlayMessage` is the main line on the overlay, for everyone without their own message. Someone with their own message shows it there too, with `{link}` left out, because the card has its own link line.
-
----
-
-## The switches
-
-`true` = on, `false` = off.
-
-| Switch | Starts as | What it does |
-|---|---|---|
-| `ChatMessage` | `true` | Sends the shoutout in chat. |
-| `Overlay` | `true` | Shows the shoutout on the OBS overlay. Set it to `false` to keep everything in chat. |
-| `TwitchShoutout` | `false` | Also uses Twitch's own `/shoutout`. Twitch only allows one every 2 minutes and only while you're live, so some may not go through. |
-| `OnlyWhileLive` | `true` | Only gives shoutouts while you're live. Set it to `false` to give them any time. |
-
-`StreamRestartMinutes` (starts at 15): if your stream drops and comes back within this many minutes, it counts as the same stream, so nobody gets a second shoutout.
-
-**How it knows you're live:** Streamer.bot's Stream Online trigger, or OBS streaming if Streamer.bot is connected to OBS. If you open Streamer.bot after you've gone live and it isn't connected to OBS, shoutouts stay off until the next Stream Online. Set `OnlyWhileLive = false;` if that happens to you.
+Twitch only lets you send one every 2 minutes, and the same person once an hour. If a few come in at once, they wait their turn and go out one by one, so nobody gets lost.
 
 ---
 
@@ -88,49 +112,51 @@ Change `DefaultMessage` to change the chat message for everyone without their ow
 
 You can skip this if you're keeping it in chat.
 
-1. In Streamer.bot, go to **Servers/Clients > WebSocket Server**, and make sure it's running.
-2. Download **`FFY_AutoShoutout-Overlay.html`** and **`FFY_AutoShoutout-Settings.html`** and keep them in the same folder.
-3. Open **`FFY_AutoShoutout-Settings.html`** in your browser. Flip the switches and pick your colours, and the preview updates as you go.
-4. Click **Copy link for OBS**.
-5. In OBS, add a **Browser** source, paste the link into **URL** (leave **Local file** unticked), and set the size to **1920 x 1080**.
+1. On the settings page, click **Overlay look** at the top.
+2. Flip the switches and pick your colours. The preview updates as you go.
+3. Click **Copy link for OBS**.
+4. In OBS, add a **Browser** source, paste the link into **URL** (leave **Local file** unticked), and set the size to **1920 x 1080**.
 
-If you change a setting later, copy the link again and paste it over the old one. The old link keeps the old look.
+If you change the look later, copy the link again and paste it over the old one. The old link keeps the old look.
 
 ### What you can change
 
 - **Show or hide:** picture, heading, main line, last game played, followage, channel link
 - **Colours:** card background and how solid it is, accent, main line, details
-- **Style:** font, picture shape, rounded corners, heading text
+- **Style:** font, picture shape, rounded corners
 - **Placement:** position, size, seconds on screen, animation (slide, pop or fade)
 
-If several people turn up at once, their shoutouts show one after another, so nobody gets missed.
+If several shoutouts land at once, they show one after another, so nobody gets missed.
 
-**Followage** is how long they've followed your channel, from Twitch. The line is left out if they don't follow you, on Kick and YouTube, or if Twitch doesn't answer. If it never shows for anyone, Streamer.bot's log says why, and your Twitch broadcaster account in Streamer.bot may need logging in again.
+**Followage** is how long they've followed your channel, from Twitch. It's left out if they don't follow you, on Kick and YouTube, or if Twitch doesn't answer.
 
 ---
 
 ## Testing
 
+Every card on the settings page has a **Test it** button. Type a name or leave it empty, and it runs that shoutout with made-up numbers (42 raiders, 500 bits and so on).
+
+From chat:
+
 | Command | What it does |
 |---|---|
 | `!testshoutout` | Mods only. Runs a shoutout for the first person on your list. |
-| `!testshoutout Bob` | Mods only. Runs a shoutout for Bob, using their own message if they have one. |
+| `!testshoutout Bob` | Mods only. Runs Bob's Friends shoutout. |
+| `!testshoutout Bob raid` | Mods only. Runs a raid shoutout for Bob. Use `friends`, `streamers`, `raid`, `follow`, `sub`, `resub`, `gift` or `cheer`. |
 
-A test uses your chat and overlay switches, but doesn't use up anyone's shoutout and doesn't send a Twitch `/shoutout`. It works even when you're offline.
+A test doesn't use up anyone's shoutout and never sends a real Twitch `/shoutout`. It works even when you're offline.
 
 ---
-
-## When does everyone get another shoutout?
-
-Every new stream. The list clears when Stream Online fires, so each person gets one shoutout per stream.
 
 ## Troubleshooting
 
 | Problem | Try this |
 |---|---|
-| Nobody gets a shoutout | Are you live? Set `OnlyWhileLive = false;` to check. Did you click **Save and Compile**? |
-| One person doesn't get one | Check the spelling of their name. They only get one per stream, so try `!testshoutout name`. |
-| The overlay shows nothing | Is `Overlay = true;`? Is the WebSocket Server running? Any problem with the connection shows in the bottom corner of the overlay. |
+| The settings page won't connect | Is Streamer.bot open, with the WebSocket Server running? Check the address and port under **Overlay look > Streamer.bot connection**. |
+| It connects but says Streamer.bot didn't answer | Import the newest **FFY_AutoShoutout** file and check the action is switched on. |
+| Nobody gets a shoutout | Are you live? Switch off **Only while I'm live** to check. Is the card switched on, and did you click **Save to Streamer.bot**? |
+| One person doesn't get one | Check the spelling of their name, and that they're not on the never list. They only get one per stream, so try `!testshoutout name`. |
+| Follows or subs never get one | **Only people who stream** is on, and they've never streamed. Switch it off if you want everyone. |
+| The overlay shows nothing | Is **Show on the overlay** on for that card? Any problem with the connection shows in the bottom corner of the overlay. |
 | The overlay says the port is OBS's | Use the port from Streamer.bot's WebSocket Server (usually 8080), not OBS's. |
-| The overlay wants a password | Add it in the settings page and copy the link again. |
 | There's a letter instead of a picture | There's no picture for that person, or it couldn't load. This can happen on Kick and YouTube. |

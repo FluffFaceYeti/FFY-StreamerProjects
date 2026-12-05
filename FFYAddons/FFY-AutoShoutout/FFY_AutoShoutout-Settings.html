@@ -2,22 +2,30 @@
 <html>
 <head>
 <meta charset="utf-8">
-<title>FFY_AutoShoutout Overlay Settings</title>
+<title>FFY_AutoShoutout Settings</title>
 <style>
   :root { --ui: #ff6b1a; --ui-ink: #ffffff; --ui-soft: color-mix(in srgb, var(--ui) 55%, #ffffff); }
   * { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: #3a3a3a #161616; }
   html { color-scheme: dark; }
   body { margin: 0; background: #121212; color: #eee; font: 15px/1.45 "Segoe UI", Arial, sans-serif; }
-  header { padding: 14px 24px; border-bottom: 1px solid #2a2a2a; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 14px 24px; border-bottom: 1px solid #2a2a2a; }
   h1 { margin: 0; font-size: 22px; color: var(--ui); }
   header p { margin: 2px 0 0; color: #aaa; }
+  nav { display: flex; gap: 6px; }
+  nav button { padding: 8px 16px; border: 1px solid #333; border-radius: 8px; background: #1c1c1c; color: #ccc; font: 600 14px inherit; cursor: pointer; }
+  nav button.on { background: var(--ui); border-color: var(--ui); color: var(--ui-ink); }
+  .tab { display: none; }
+  .tab.on { display: block; }
   main { display: grid; grid-template-columns: 420px minmax(0, 1fr); gap: 20px; padding: 18px 24px; }
   aside { max-height: calc(100vh - 125px); overflow: auto; padding-right: 8px; }
+  .page { max-width: 980px; margin: 0 auto; padding: 18px 24px 110px; }
   section { margin-bottom: 14px; padding: 14px; border-radius: 10px; background: #1c1c1c; }
   h2 { margin: 0 0 10px; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; color: var(--ui-soft); }
   label { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0; }
   label span { color: #ccc; }
-  input[type=text], input[type=number], input[type=password], select { width: 190px; padding: 6px 8px; border: 1px solid #333; border-radius: 6px; background: #111; color: #eee; font: inherit; }
+  input[type=text], input[type=number], input[type=password], select, textarea { width: 190px; padding: 6px 8px; border: 1px solid #333; border-radius: 6px; background: #111; color: #eee; font: inherit; }
+  textarea { width: 100%; min-height: 70px; resize: vertical; }
+  input.wide { width: 100%; }
   input[type=color] { width: 54px; height: 30px; padding: 0; border: 1px solid #333; border-radius: 6px; background: none; cursor: pointer; }
   input[type=range] { width: 190px; accent-color: var(--ui); }
   .toggle { position: relative; flex: none; width: 44px; height: 24px; }
@@ -29,6 +37,8 @@
   .toggle input:focus-visible + i { outline: 2px solid #fff; outline-offset: 2px; }
   .btn { padding: 7px 14px; border: 0; border-radius: 8px; background: var(--ui); color: var(--ui-ink); font: 700 14px inherit; cursor: pointer; }
   .btn.grey { background: #333; color: #fff; }
+  .btn.small { padding: 5px 10px; font-size: 13px; }
+  .btn:disabled { opacity: .45; cursor: default; }
   .note { color: #999; font-size: 13px; margin: 6px 0; }
   .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   #stageBox { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 10px; border: 1px solid #2a2a2a;
@@ -37,14 +47,106 @@
   #linkBox { width: 100%; margin-top: 10px; padding: 6px 8px; border: 1px solid #333; border-radius: 6px; background: #111; color: var(--ui-soft); font: 13px Consolas, monospace; }
   .ok { color: #7ddc8a; font-weight: 700; visibility: hidden; }
   .ok.on { visibility: visible; }
-  @media (max-width: 1000px) { main { grid-template-columns: 1fr; } aside { max-height: none; } }
+  .conn { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .dot { width: 11px; height: 11px; border-radius: 50%; background: #c0392b; flex: none; }
+  .dot.on { background: #2ecc71; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 22px; }
+  .event { border-left: 4px solid #333; }
+  .event.on { border-left-color: var(--ui); }
+  .event .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .event .head b { font-size: 16px; }
+  .event .head small { display: block; color: #999; font-weight: 400; }
+  .event:not(.on) .body { display: none; }
+  .event .body { margin-top: 10px; padding-top: 6px; border-top: 1px solid #2a2a2a; }
+  .field { margin: 10px 0; }
+  .field > span { display: block; margin-bottom: 4px; color: #ccc; }
+  .people { display: grid; gap: 6px; }
+  .person { display: grid; grid-template-columns: 200px minmax(0, 1fr) auto; gap: 8px; }
+  .person input { width: 100%; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  td { padding: 4px 6px; border-top: 1px solid #2a2a2a; color: #bbb; }
+  td:first-child { color: var(--ui-soft); font-family: Consolas, monospace; white-space: nowrap; }
+  .savebar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: 14px; align-items: center; padding: 12px 24px; background: #181818ee; border-top: 1px solid #2a2a2a; }
+  #msg { min-height: 20px; color: #bbb; }
+  #msg.good { color: #7ddc8a; }
+  #msg.bad { color: #ff8a7a; }
+  @media (max-width: 1000px) { main { grid-template-columns: 1fr; } aside { max-height: none; } .grid2 { grid-template-columns: 1fr; } .person { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
 <header>
-  <h1>FFY_AutoShoutout Overlay Settings</h1>
-  <p>Pick how the shoutout looks, then copy the link into an OBS browser source.</p>
+  <div>
+    <h1>FFY_AutoShoutout Settings</h1>
+    <p>Pick who gets a shoutout and when, then how it looks on stream.</p>
+  </div>
+  <nav>
+    <button type="button" class="on" data-tab="shoutouts">Shoutouts</button>
+    <button type="button" data-tab="look">Overlay look</button>
+  </nav>
 </header>
+
+<div class="tab on" id="tab-shoutouts">
+  <div class="page">
+    <section>
+      <h2>Streamer.bot</h2>
+      <div class="conn">
+        <span class="dot" id="dot"></span><b id="connText">Not connected</b>
+        <button class="btn small" id="connect" type="button">Connect</button>
+      </div>
+      <p class="note" id="connHelp">Streamer.bot must be open, with <b>Servers/Clients &gt; WebSocket Server</b> running, and FFY_AutoShoutout imported. The address and password are under <b>Overlay look &gt; Streamer.bot connection</b>.</p>
+    </section>
+
+    <section>
+      <h2>The basics</h2>
+      <div class="grid2">
+        <label><span>Only while I'm live</span><span class="toggle"><input type="checkbox" data-g="onlyWhileLive"><i></i></span></label>
+        <label><span>One shoutout per person per stream</span><span class="toggle"><input type="checkbox" data-g="oncePerStream"><i></i></span></label>
+        <label><span>Same stream if I'm back within (minutes)</span><input type="number" min="0" max="600" data-g="restartMinutes" style="width:90px"></label>
+        <label><span>When there's no game, say</span><input type="text" data-g="noGameText"></label>
+      </div>
+      <div class="field"><span>Never shout out these (bots and the like), one per line or split with commas</span><textarea id="ignore"></textarea></div>
+    </section>
+
+    <section>
+      <h2>Your people</h2>
+      <p class="note">These get a shoutout the first time they chat each stream (that's the <b>Friends</b> card below). Leave the message empty to use the Friends message, or give someone their own.</p>
+      <div class="people" id="people"></div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn small" id="addPerson" type="button">Add someone</button>
+      </div>
+      <details style="margin-top:12px">
+        <summary class="note" style="cursor:pointer">Had the old version? Bring your list over</summary>
+        <p class="note">Before importing the new version, open the old <b>FFY_AutoShoutout</b> action in Streamer.bot, copy everything in its code and paste it here. Your <code>Shoutout("...")</code> lines and switches get picked up.</p>
+        <textarea id="oldCode" placeholder='Shoutout("Bob");'></textarea>
+        <div class="row" style="margin-top:8px"><button class="btn small grey" id="importOld" type="button">Bring them over</button></div>
+      </details>
+    </section>
+
+    <div id="events"></div>
+
+    <section>
+      <h2>Words you can use in messages</h2>
+      <table>
+        <tr><td>{user}</td><td>Their name. In chat it's @Name, on the overlay just Name</td></tr>
+        <tr><td>{link}</td><td>Their channel link</td></tr>
+        <tr><td>{game}</td><td>What they last played (Twitch only)</td></tr>
+        <tr><td>{title}</td><td>Their stream title (Twitch only)</td></tr>
+        <tr><td>{viewers}</td><td>Raid size</td></tr>
+        <tr><td>{bits}</td><td>Bits cheered</td></tr>
+        <tr><td>{gifts}</td><td>How many subs they gifted</td></tr>
+        <tr><td>{months}</td><td>Months subscribed (resubs)</td></tr>
+        <tr><td>{tier}</td><td>Tier 1, Tier 2, Tier 3 or Prime</td></tr>
+      </table>
+    </section>
+  </div>
+  <div class="savebar">
+    <span id="msg"></span>
+    <button class="btn grey" id="reload" type="button" disabled>Load from Streamer.bot</button>
+    <button class="btn" id="save" type="button" disabled>Save to Streamer.bot</button>
+  </div>
+</div>
+
+<div class="tab" id="tab-look">
 <main>
   <aside>
     <section>
@@ -56,7 +158,7 @@
       <label><span>Followage</span><span class="toggle"><input type="checkbox" data-key="showFollowage"><i></i></span></label>
       <label><span>Channel link</span><span class="toggle"><input type="checkbox" data-key="showLink"><i></i></span></label>
       <label><span>Heading text</span><input type="text" data-key="label"></label>
-      <p class="note">The last game, followage and picture come from Twitch. On Kick and YouTube, the game and followage are left out, and the picture falls back to the first letter of their name if there isn't one.</p>
+      <p class="note">Each kind of shoutout can have its own heading on the Shoutouts tab. This one is used when it's left empty. The last game, followage and picture come from Twitch. On Kick and YouTube, the game and followage are left out, and the picture falls back to the first letter of their name if there isn't one.</p>
     </section>
     <section>
       <h2>Colours</h2>
@@ -110,9 +212,12 @@
     <p class="note">In OBS, add a <b>Browser</b> source, paste this link into <b>URL</b> (leave Local file unticked) and set the size to 1920 x 1080. Changed something here? Copy the link again and paste it over the old one.</p>
   </div>
 </main>
+</div>
+
 <script>
 const OVERLAY = "FFY_AutoShoutout-Overlay.html";
 const STORE = "ffy-autoshoutout-overlay-settings";
+const ACTION = "FFY_AutoShoutout";
 const CONNECTION = ["host", "port", "endpoint", "password"];
 const DEFAULTS = {
   host: "127.0.0.1", port: 8080, endpoint: "/", password: "",
@@ -121,12 +226,32 @@ const DEFAULTS = {
   font: "Segoe UI", pictureShape: "circle", corners: 16, position: "bottom-left", size: 100, seconds: 8, animation: "slide",
 };
 
+const EVENTS = [
+  { key: "friends", name: "Friends", about: "Your people from the list above, the first time they chat each stream." },
+  { key: "streamers", name: "Anyone who streams", about: "Anyone else who has streamed on Twitch, the first time they chat each stream. Twitch only." },
+  { key: "raid", name: "Raids", about: "Whoever raids you.", min: "Smallest raid (viewers)" },
+  { key: "follow", name: "New followers", about: "When someone follows. Kick follows and YouTube subscribers count too." },
+  { key: "sub", name: "New subs", about: "When someone subscribes for the first time." },
+  { key: "resub", name: "Resubs", about: "When someone shares their resub.", min: "Fewest months" },
+  { key: "gift", name: "Gifted subs", about: "Shouts out the person who gifted. Anonymous gifts are skipped.", min: "Fewest gifts" },
+  { key: "cheer", name: "Bits", about: "When someone cheers bits.", min: "Fewest bits" },
+];
+
 let state = Object.assign({}, DEFAULTS);
 try { Object.assign(state, JSON.parse(localStorage.getItem(STORE) || "{}")); } catch (e) {}
 
+const $ = (id) => document.getElementById(id);
 const inputs = [...document.querySelectorAll("[data-key]")];
-const frame = document.getElementById("preview");
-const linkBox = document.getElementById("linkBox");
+const frame = $("preview");
+const linkBox = $("linkBox");
+
+for (const b of document.querySelectorAll("nav button")) {
+  b.addEventListener("click", () => {
+    document.querySelectorAll("nav button").forEach((x) => x.classList.toggle("on", x === b));
+    document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("on", t.id === "tab-" + b.dataset.tab));
+    if (b.dataset.tab === "look") fitPreview();
+  });
+}
 
 function showState() {
   for (const input of inputs) {
@@ -160,33 +285,216 @@ for (const input of inputs) {
     state[key] = input.type === "checkbox" ? input.checked : typeof DEFAULTS[key] === "number" ? Number(input.value) : input.value;
     changed();
   });
+  if (CONNECTION.includes(input.dataset.key)) input.addEventListener("change", () => connect());
 }
 
-document.getElementById("play").addEventListener("click", () => post("play"));
-document.getElementById("reset").addEventListener("click", () => {
+$("play").addEventListener("click", () => post("play"));
+$("reset").addEventListener("click", () => {
   const keep = {};
   for (const key of CONNECTION) keep[key] = state[key];
   state = Object.assign({}, DEFAULTS, keep);
   showState();
   changed();
 });
-document.getElementById("copy").addEventListener("click", async () => {
+$("copy").addEventListener("click", async () => {
   linkBox.select();
   let done = false;
   try { await navigator.clipboard.writeText(linkBox.value); done = true; } catch (e) { done = document.execCommand("copy"); }
-  const copied = document.getElementById("copied");
+  const copied = $("copied");
   copied.textContent = done ? "Copied!" : "Press Ctrl+C to copy";
   copied.classList.add("on");
   setTimeout(() => copied.classList.remove("on"), 2500);
 });
 
-function fitPreview() { frame.style.transform = "scale(" + document.getElementById("stageBox").clientWidth / 1920 + ")"; }
-new ResizeObserver(fitPreview).observe(document.getElementById("stageBox"));
-
+function fitPreview() { frame.style.transform = "scale(" + ($("stageBox").clientWidth / 1920) + ")"; }
+new ResizeObserver(fitPreview).observe($("stageBox"));
 frame.addEventListener("load", () => post("settings"));
 frame.src = OVERLAY + "?demo=hold&seconds=1";
 showState();
 linkBox.value = link();
+
+let cfg = null, loaded = false, dirty = false;
+
+function say(text, kind) { const m = $("msg"); m.textContent = text || ""; m.className = kind || ""; }
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+function toggle(attr, on) { return '<span class="toggle"><input type="checkbox" ' + attr + (on ? " checked" : "") + '><i></i></span>'; }
+
+function renderEvents() {
+  $("events").innerHTML = EVENTS.map((e) => {
+    const v = cfg.events[e.key];
+    const streamers = e.key !== "friends" && e.key !== "streamers";
+    return '<section class="event' + (v.on ? " on" : "") + '" data-ev="' + e.key + '">' +
+      '<div class="head"><span><b>' + esc(e.name) + '</b><small>' + esc(e.about) + '</small></span>' + toggle('data-f="on" aria-label="' + esc(e.name) + ' on or off"', v.on) + '</div>' +
+      '<div class="body"><div class="grid2">' +
+      '<label><span>Message in chat</span>' + toggle('data-f="chat"', v.chat) + '</label>' +
+      '<label><span>Show on the overlay</span>' + toggle('data-f="overlay"', v.overlay) + '</label>' +
+      '<label><span>Twitch /shoutout too</span>' + toggle('data-f="twitch"', v.twitch) + '</label>' +
+      (streamers ? '<label><span>Only people who stream</span>' + toggle('data-f="streamersOnly"', v.streamersOnly) + '</label>' : '<span></span>') +
+      (e.min ? '<label><span>' + esc(e.min) + '</span><input type="number" min="0" data-f="min" value="' + esc(v.min) + '" style="width:100px"></label>' : '') +
+      '<label><span>Wait before the shoutout (seconds)</span><input type="number" min="0" max="120" data-f="delay" value="' + esc(v.delay) + '" style="width:100px"></label>' +
+      '</div>' +
+      '<div class="field"><span>Chat message</span><input class="wide" type="text" data-f="message" value="' + esc(v.message) + '"></div>' +
+      '<div class="field"><span>Overlay line</span><input class="wide" type="text" data-f="overlayMessage" value="' + esc(v.overlayMessage) + '"></div>' +
+      '<div class="field"><span>Overlay heading</span><input type="text" data-f="heading" value="' + esc(v.heading) + '"></div>' +
+      '<div class="row"><input type="text" data-test placeholder="Test name (optional)"><button class="btn small grey" type="button" data-testbtn>Test it</button></div>' +
+      '</div></section>';
+  }).join("");
+}
+
+function renderPeople() {
+  const rows = cfg.people.map((p, i) => '<div class="person" data-i="' + i + '">' +
+    '<input type="text" data-p="name" placeholder="Their name" value="' + esc(p.name) + '">' +
+    '<input type="text" data-p="message" placeholder="Their own message (optional)" value="' + esc(p.message) + '">' +
+    '<button class="btn small grey" type="button" data-remove>Remove</button></div>');
+  $("people").innerHTML = rows.join("") || '<p class="note">Nobody yet.</p>';
+}
+
+function render() {
+  document.querySelectorAll("[data-g]").forEach((el) => {
+    const v = cfg[el.dataset.g];
+    if (el.type === "checkbox") el.checked = !!v; else el.value = v;
+  });
+  $("ignore").value = (cfg.ignore || []).join("\n");
+  renderPeople();
+  renderEvents();
+}
+
+function mark() { dirty = true; say("Not saved yet.", ""); }
+
+document.addEventListener("input", (ev) => {
+  if (!cfg) return;
+  const el = ev.target;
+  if (el.dataset.g) { cfg[el.dataset.g] = el.type === "checkbox" ? el.checked : el.type === "number" ? Number(el.value) : el.value; mark(); }
+  else if (el.id === "ignore") { cfg.ignore = el.value.split(/[\n,]+/).map((x) => x.trim().replace(/^@/, "")).filter(Boolean); mark(); }
+  else if (el.dataset.p) { const i = +el.closest(".person").dataset.i; cfg.people[i][el.dataset.p] = el.value; mark(); }
+  else if (el.dataset.f) {
+    const card = el.closest("[data-ev]"), v = cfg.events[card.dataset.ev];
+    v[el.dataset.f] = el.type === "checkbox" ? el.checked : el.type === "number" ? Number(el.value) : el.value;
+    if (el.dataset.f === "on") card.classList.toggle("on", el.checked);
+    mark();
+  }
+});
+
+document.addEventListener("click", (ev) => {
+  const el = ev.target;
+  if (el.dataset && el.dataset.remove !== undefined) { cfg.people.splice(+el.closest(".person").dataset.i, 1); renderPeople(); mark(); }
+  if (el.dataset && el.dataset.testbtn !== undefined) {
+    const card = el.closest("[data-ev]");
+    const name = card.querySelector("[data-test]").value.trim().replace(/^@/, "");
+    if (dirty) say("Save first, so the test uses what you've typed.", "bad");
+    else if (doAction({ ffyAsTest: JSON.stringify({ name, event: card.dataset.ev }) })) say("Test sent. Check chat and the overlay. Tests never send a real Twitch /shoutout.", "good");
+    else say("Connect to Streamer.bot first.", "bad");
+  }
+});
+
+$("addPerson").addEventListener("click", () => { if (!cfg) return; cfg.people.push({ name: "", message: "" }); renderPeople(); mark(); const all = document.querySelectorAll('[data-p="name"]'); if (all.length) all[all.length - 1].focus(); });
+
+$("importOld").addEventListener("click", () => {
+  if (!cfg) return say("Connect to Streamer.bot first.", "bad");
+  const code = $("oldCode").value;
+  let added = 0;
+  for (const m of code.matchAll(/^\s*Shoutout\(\s*"((?:[^"\\]|\\.)*)"\s*(?:,\s*"((?:[^"\\]|\\.)*)")?\s*\)\s*;/gm)) {
+    const name = m[1].trim().replace(/^@/, "").toLowerCase();
+    if (!name || name === "examplefriend" || name === "examplestreamer") continue;
+    const message = (m[2] || "").replace(/\\"/g, '"').replace(/\\\\/g, "\\");
+    const found = cfg.people.find((p) => p.name.toLowerCase() === name);
+    if (found) found.message = message || found.message; else { cfg.people.push({ name, message }); added++; }
+  }
+  cfg.people = cfg.people.filter((p) => p.name.toLowerCase() !== "examplefriend");
+  const flag = (n) => { const m = code.match(new RegExp("^\\s*" + n + "\\s*=\\s*(true|false)\\s*;", "m")); return m ? m[1] === "true" : null; };
+  const text = (n) => { const m = code.match(new RegExp("^\\s*" + n + "\\s*=\\s*\"((?:[^\"\\\\]|\\\\.)*)\"\\s*;", "m")); return m ? m[1].replace(/\\"/g, '"') : null; };
+  const num = (n) => { const m = code.match(new RegExp("^\\s*" + n + "\\s*=\\s*(\\d+)\\s*;", "m")); return m ? Number(m[1]) : null; };
+  const f = cfg.events.friends;
+  if (flag("ChatMessage") !== null) f.chat = flag("ChatMessage");
+  if (flag("Overlay") !== null) f.overlay = flag("Overlay");
+  if (flag("TwitchShoutout") !== null) f.twitch = flag("TwitchShoutout");
+  if (flag("OnlyWhileLive") !== null) cfg.onlyWhileLive = flag("OnlyWhileLive");
+  if (num("StreamRestartMinutes") !== null) cfg.restartMinutes = num("StreamRestartMinutes");
+  if (text("DefaultMessage") !== null) f.message = text("DefaultMessage");
+  if (text("OverlayMessage") !== null) f.overlayMessage = text("OverlayMessage");
+  if (text("NoGameText") !== null) cfg.noGameText = text("NoGameText");
+  f.on = true;
+  render();
+  mark();
+  say("Brought over " + added + " new " + (added === 1 ? "person" : "people") + " and your old switches. Click Save to Streamer.bot.", "good");
+});
+
+$("save").addEventListener("click", () => {
+  if (!cfg) return;
+  cfg.people = cfg.people.filter((p) => String(p.name || "").trim());
+  if (doAction({ ffyAsSave: JSON.stringify(cfg) })) { say("Saving...", ""); saveTimer = setTimeout(() => say("Streamer.bot didn't answer. Is FFY_AutoShoutout imported and switched on?", "bad"), 5000); }
+  else say("Not connected to Streamer.bot.", "bad");
+});
+$("reload").addEventListener("click", () => { dirty = false; ask(); });
+$("connect").addEventListener("click", () => connect());
+
+let ws = null, ready = false, reqN = 0, retry = 0, saveTimer = 0, askTimer = 0;
+
+function setConn(on, text) {
+  ready = on;
+  $("dot").classList.toggle("on", on);
+  $("connText").textContent = text;
+  $("save").disabled = !on || !cfg;
+  $("reload").disabled = !on;
+  $("connHelp").style.display = on ? "none" : "";
+}
+
+function wsSend(o) { if (ws && ws.readyState === 1) { o.id = "fas" + (++reqN); ws.send(JSON.stringify(o)); return true; } return false; }
+function doAction(a) { return ready && wsSend({ request: "DoAction", action: { name: ACTION }, args: a }); }
+function ask() {
+  clearTimeout(askTimer);
+  if (!doAction({ ffyAsGet: "1" })) return;
+  say("Getting your settings from Streamer.bot...", "");
+  askTimer = setTimeout(() => say("Streamer.bot didn't answer. Import the newest FFY_AutoShoutout file and make sure the action is switched on.", "bad"), 5000);
+}
+
+async function sha256(text) {
+  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return btoa(String.fromCharCode(...new Uint8Array(bytes)));
+}
+
+function connect() {
+  clearTimeout(retry);
+  if (ws) { ws.onclose = null; try { ws.close(); } catch (e) {} }
+  setConn(false, "Connecting...");
+  const address = "ws://" + (state.host === "0.0.0.0" ? "127.0.0.1" : state.host) + ":" + state.port + (state.endpoint || "/");
+  let hello = false;
+  try { ws = new WebSocket(address); } catch (e) { setConn(false, "Can't connect to " + address); return; }
+  const subscribe = () => { if (ready) return; wsSend({ request: "Subscribe", events: { General: ["Custom"] } }); setConn(true, "Connected to Streamer.bot"); if (!dirty) ask(); };
+  ws.onopen = () => setTimeout(() => { if (!hello) subscribe(); }, 1500);
+  ws.onclose = () => { setConn(false, "Not connected (trying again...)"); retry = setTimeout(connect, 5000); };
+  ws.onmessage = async (ev) => {
+    let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+    if (m.op !== undefined && m.d) { ws.onclose = null; ws.close(); setConn(false, "That port is OBS's WebSocket. Use Streamer.bot's port (usually 8080)."); return; }
+    if (m.request === "Hello") {
+      hello = true;
+      if (m.authentication) {
+        if (!state.password) { setConn(false, "Streamer.bot wants a password. Add it under Overlay look."); return; }
+        const secret = await sha256(state.password + m.authentication.salt);
+        wsSend({ request: "Authenticate", authentication: await sha256(secret + m.authentication.challenge) });
+        setTimeout(subscribe, 400);
+      } else subscribe();
+      return;
+    }
+    if (m.event && m.event.source === "General" && m.event.type === "Custom") {
+      let d = m.data;
+      if (typeof d === "string") { try { d = JSON.parse(d); } catch (e) { return; } }
+      if (d && d.data && !d.ffyAutoShoutoutConfig) d = d.data;
+      if (!d || !d.ffyAutoShoutoutConfig) return;
+      if (d.ffyAutoShoutoutConfig === "error") { clearTimeout(saveTimer); say(d.message || "Streamer.bot couldn't save that.", "bad"); return; }
+      if (d.ffyAutoShoutoutConfig === "settings" && dirty) return;
+      clearTimeout(askTimer); clearTimeout(saveTimer);
+      cfg = d.settings; loaded = true; dirty = false;
+      render();
+      $("save").disabled = !ready;
+      say(d.ffyAutoShoutoutConfig === "saved" ? "Saved! Streamer.bot is using these now." : "Your settings are loaded.", "good");
+    }
+  };
+}
+
+window.addEventListener("beforeunload", (e) => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+connect();
 </script>
 </body>
 </html>
