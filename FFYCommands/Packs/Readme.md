@@ -6,7 +6,7 @@ Every pack is a separate import, so you can pick and choose. Install **FFY Comma
 |---|---|---|
 | **[FFY Interactions](FFY-Interactions/Readme.md)** | Hug, slap, boop and more, e.g. `!hug @someone`. Comes with consent (`!accept` / `!deny`) and `!top`. | 14 |
 | **[FFY Games](FFY-Games/Readme.md)** | Duels, dice, rock-paper-scissors, tug of war and others. | 16 |
-| **[FFY Stats](FFY-Stats/Readme.md)** | Beard, PP, daddy, mommy, sigma, brainrot and lots more, with their "of the Day" titles. Does silly family trees too, with `!tree`. | 33 |
+| **[FFY Stats](FFY-Stats/Readme.md)** | Beard, PP, daddy, mommy, sigma, brainrot and lots more, with their "of the Day" titles. Does silly family trees too, with `!tree`. | 32 |
 | **[FFY Personality](FFY-Personality/Readme.md)** | Rizz, sass, chaos, main character energy and so on. | 31 |
 | **[FFY Emotions](FFY-Emotions/Readme.md)** | Happiness, anger, caffeine, hangry and others. | 20 |
 | **[FFY Skills](FFY-Skills/Readme.md)** | Aim, stealth, cooking, flirting and more. | 15 |
@@ -18,7 +18,7 @@ Every pack is a separate import, so you can pick and choose. Install **FFY Comma
 | **[FFY Picks](FFY-Picks/Readme.md)** | A random pick for the day: animal, drink, colour, fish, outfit, power and element. | 10 |
 | **[FFY Magic](FFY-Magic/Readme.md)** | Auras, elemental items, wizard items, patronus and more. | 6 |
 
-That's 203 commands across the packs, or 204 once you count `!leaderboard` from FFY Commands itself.
+That's 202 commands across the packs, or 203 once you count `!leaderboard` from FFY Commands itself.
 
 ## Installing
 

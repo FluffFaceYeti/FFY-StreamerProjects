@@ -1,12 +1,12 @@
 # FFY Commands for Streamer.bot
 
-A big bundle of daft chat commands for your stream. `!pp`, `!beard`, `!drink`, `!hug @someone`, duels, dice, leaderboards, "Daddy of the Day"... 204 of them in total.
+A big bundle of daft chat commands for your stream. `!pp`, `!beard`, `!drink`, `!hug @someone`, duels, dice, leaderboards, "Daddy of the Day"... 203 of them in total.
 
 It works on Twitch, Kick and YouTube, and it all runs inside Streamer.bot (version 1.0 or newer). There are no websites, servers or extra programs. You can change any reply or add your own commands by copying a few lines and editing them.
 
 You don't need to know how to code. I'll show you exactly where to click.
 
-> If you want every last detail, the **[Complete Guide (QuickGuide.md)](QuickGuide.md)** goes into everything properly, with loads of copy-and-paste examples and a list of all 204 commands.
+> If you want every last detail, the **[Complete Guide (QuickGuide.md)](QuickGuide.md)** goes into everything properly, with loads of copy-and-paste examples and a list of all 203 commands.
 
 ## Contents
 
@@ -53,7 +53,7 @@ Go into the **[Packs](Packs/Readme.md)** folder, open a pack, download its file 
 |---|---|
 | **[FFY Interactions](Packs/FFY-Interactions/Readme.md)** (14) | Hug, slap, boop and more with `!hug @someone`. Includes consent (`!accept` / `!deny`) and `!top`. |
 | **[FFY Games](Packs/FFY-Games/Readme.md)** (16) | Duels, dice, rock-paper-scissors, tug of war and more. |
-| **[FFY Stats](Packs/FFY-Stats/Readme.md)** (33) | Beard, PP, daddy, mommy, sigma, brainrot and more, plus their "of the Day" titles. Also makes silly family trees with `!tree`. |
+| **[FFY Stats](Packs/FFY-Stats/Readme.md)** (32) | Beard, PP, daddy, mommy, sigma, brainrot and more, plus their "of the Day" titles. Also makes silly family trees with `!tree`. |
 | **[FFY Personality](Packs/FFY-Personality/Readme.md)** (31) | Rizz, sass, chaos, main character energy and more. |
 | **[FFY Emotions](Packs/FFY-Emotions/Readme.md)** (20) | Happiness, anger, caffeine, hangry and more. |
 | **[FFY Skills](Packs/FFY-Skills/Readme.md)** (15) | Aim, stealth, cooking, flirting and more. |
@@ -561,4 +561,4 @@ Open the **Logs** tab in Streamer.bot and look for lines starting with **`[FFY]`
 
 **Keeping your changes safe from updates:** put them in the **FFY My ...** actions. If you want to add to a built-in action (like FFY Of The Day), duplicate it, call the copy **FFY My ...**, keep its `DataPath` and keep only your own lines in it. They get added on top, and updates never touch them. The [Complete Guide, section 21](QuickGuide.md#21-keeping-your-changes-safe-from-updates) has the full details.
 
-For a lot more detail, with extra examples, every data action explained and all 204 commands, see the **[Complete Guide](QuickGuide.md)**.
+For a lot more detail, with extra examples, every data action explained and all 203 commands, see the **[Complete Guide](QuickGuide.md)**.

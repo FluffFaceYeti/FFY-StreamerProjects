@@ -12,7 +12,7 @@ That's it, the commands are already switched on. Try `!beard` in chat.
 
 If there are a few you don't want, go to the **Commands** tab, open the **FFY Stats** folder and untick **Enabled** on those.
 
-## The commands (33)
+## The commands (32)
 
 | Command | What it is | Example reply |
 |---|---|---|
@@ -39,8 +39,8 @@ If there are a few you don't want, go to the **Commands** tab, open the **FFY St
 | `!touchgrass` | 0–100 % | @Bob, you need to touch grass 50% today! |
 | `!sigma` | 0–100 % | @Bob, you're 50% sigma today! |
 | `!tree @Sam @Alex @Kim` | A family tree of everyone you tag | Family tree time! @Alex is the head of the family. @Sam is married to Alex. @Kim is Sam's evil twin. |
-| `!publictree` | A family tree anyone can join | @Bob is making a family tree! Type !joinfamily or !family in the next 60 seconds to be part of the family. |
-| `!joinfamily` / `!family` | Join someone's `!publictree` | |
+| `!publictree` | A family tree anyone can join | @Bob is making a family tree! Type !joinfamily in the next 60 seconds to be part of the family. |
+| `!joinfamily` | Join someone's `!publictree` | |
 | `!dadofday` | Daddy of the Day | Who won today. Win it with 100% on `!daddy` |
 | `!momofday` | Mommy of the Day | Who won today. Win it with 100% on `!mommy` |
 | `!ppofday` | PP of the Day | Who won today. Win it with 15 inches on `!pp` |

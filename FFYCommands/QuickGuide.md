@@ -42,7 +42,7 @@ Everything you need to set up, use and customise **FFY Commands** in Streamer.bo
 - [23. Switches (FFY Switches)](#23-switches-ffy-switches)
 - [24. Settings (FFY Config)](#24-settings-ffy-config)
 - [25. Every data action explained](#25-every-data-action-explained)
-- [26. All 204 commands](#26-all-204-commands)
+- [26. All 203 commands](#26-all-203-commands)
 - [27. Saved results and user variables](#27-saved-results-and-user-variables)
 - [28. Troubleshooting](#28-troubleshooting)
 - [29. FAQ](#29-faq)
@@ -53,7 +53,7 @@ Everything you need to set up, use and customise **FFY Commands** in Streamer.bo
 
 ## 1. What is FFY Commands?
 
-**204 fun chat commands** for Streamer.bot that work on **Twitch, Kick and YouTube**, split into packs so you only install the ones you want:
+**203 fun chat commands** for Streamer.bot that work on **Twitch, Kick and YouTube**, split into packs so you only install the ones you want:
 
 | Type | Examples | What happens |
 |---|---|---|
@@ -94,7 +94,7 @@ Open the **[Packs](Packs/Readme.md)** folder, open a pack, download its file (e.
 |---|---|
 | **[FFY Interactions](Packs/FFY-Interactions/Readme.md)** (14) | Hug, slap, boop and more with `!hug @someone`. Includes consent (`!accept` / `!deny`) and `!top`. |
 | **[FFY Games](Packs/FFY-Games/Readme.md)** (16) | Duels, dice, rock-paper-scissors, tug of war and more. |
-| **[FFY Stats](Packs/FFY-Stats/Readme.md)** (33) | Beard, PP, daddy, mommy, sigma, brainrot and more, plus their "of the Day" titles. Also makes silly family trees with `!tree`. |
+| **[FFY Stats](Packs/FFY-Stats/Readme.md)** (32) | Beard, PP, daddy, mommy, sigma, brainrot and more, plus their "of the Day" titles. Also makes silly family trees with `!tree`. |
 | **[FFY Personality](Packs/FFY-Personality/Readme.md)** (31) | Rizz, sass, chaos, main character energy and more. |
 | **[FFY Emotions](Packs/FFY-Emotions/Readme.md)** (20) | Happiness, anger, caffeine, hangry and more. |
 | **[FFY Skills](Packs/FFY-Skills/Readme.md)** (15) | Aim, stealth, cooking, flirting and more. |
@@ -1056,9 +1056,9 @@ Or let chat join in themselves:
 
 ```
 Bob:  !publictree
-Chat: @Bob is making a family tree! Type !joinfamily or !family in the next 60 seconds to be part of the family.
+Chat: @Bob is making a family tree! Type !joinfamily in the next 60 seconds to be part of the family.
 Sam:  !joinfamily
-Kim:  !family
+Kim:  !joinfamily
 Chat: Family tree time! @Kim is the head of the family. @Bob eloped with Kim. @Sam is the family dog.
 ```
 
@@ -1081,7 +1081,7 @@ In your own lines, `{user}` is the person being added and `{relative}` is someon
 
 ---
 
-## 26. All 204 commands
+## 26. All 203 commands
 
 Every command, with an example reply, grouped by pack. *(Example replies use a middle value. Real results vary per viewer and day.)* Click a pack to open it.
 
@@ -1131,7 +1131,7 @@ Every command, with an example reply, grouped by pack. *(Example replies use a m
 </details>
 
 <details>
-<summary><b>FFY Stats</b> (33 commands)</summary>
+<summary><b>FFY Stats</b> (32 commands)</summary>
 
 | Command | What it is | Example reply |
 |---|---|---|
@@ -1158,8 +1158,8 @@ Every command, with an example reply, grouped by pack. *(Example replies use a m
 | `!touchgrass` | 0–100 % | @Bob, you need to touch grass 50% today! |
 | `!sigma` | 0–100 % | @Bob, you're 50% sigma today! |
 | `!tree @Sam @Alex @Kim` | A family tree of everyone you tag | Family tree time! @Alex is the head of the family. @Sam is married to Alex. @Kim is Sam's evil twin. |
-| `!publictree` | A family tree anyone can join | @Bob is making a family tree! Type !joinfamily or !family in the next 60 seconds to be part of the family. |
-| `!joinfamily` / `!family` | Join someone's `!publictree` | |
+| `!publictree` | A family tree anyone can join | @Bob is making a family tree! Type !joinfamily in the next 60 seconds to be part of the family. |
+| `!joinfamily` | Join someone's `!publictree` | |
 | `!dadofday` | Daddy of the Day | Who won today. Win it with 100% on `!daddy` |
 | `!momofday` | Mommy of the Day | Who won today. Win it with 100% on `!mommy` |
 | `!ppofday` | PP of the Day | Who won today. Win it with 15 inches on `!pp` |
