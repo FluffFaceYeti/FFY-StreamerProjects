@@ -42,7 +42,7 @@ Everything you need to set up, use and customise **FFY Commands** in Streamer.bo
 - [23. Switches (FFY Switches)](#23-switches-ffy-switches)
 - [24. Settings (FFY Config)](#24-settings-ffy-config)
 - [25. Every data action explained](#25-every-data-action-explained)
-- [26. All 200 commands](#26-all-200-commands)
+- [26. All 204 commands](#26-all-204-commands)
 - [27. Saved results and user variables](#27-saved-results-and-user-variables)
 - [28. Troubleshooting](#28-troubleshooting)
 - [29. FAQ](#29-faq)
@@ -53,7 +53,7 @@ Everything you need to set up, use and customise **FFY Commands** in Streamer.bo
 
 ## 1. What is FFY Commands?
 
-**200 fun chat commands** for Streamer.bot that work on **Twitch, Kick and YouTube**, split into packs so you only install the ones you want:
+**204 fun chat commands** for Streamer.bot that work on **Twitch, Kick and YouTube**, split into packs so you only install the ones you want:
 
 | Type | Examples | What happens |
 |---|---|---|
@@ -94,7 +94,7 @@ Open the **[Packs](Packs/Readme.md)** folder, open a pack, download its file (e.
 |---|---|
 | **[FFY Interactions](Packs/FFY-Interactions/Readme.md)** (14) | Hug, slap, boop and more with `!hug @someone`. Includes consent (`!accept` / `!deny`) and `!top`. |
 | **[FFY Games](Packs/FFY-Games/Readme.md)** (16) | Duels, dice, rock-paper-scissors, tug of war and more. |
-| **[FFY Stats](Packs/FFY-Stats/Readme.md)** (29) | Beard, PP, daddy, mommy, sigma, brainrot and more, plus their "of the Day" titles. |
+| **[FFY Stats](Packs/FFY-Stats/Readme.md)** (33) | Beard, PP, daddy, mommy, sigma, brainrot and more, plus their "of the Day" titles. Also makes silly family trees with `!tree`. |
 | **[FFY Personality](Packs/FFY-Personality/Readme.md)** (31) | Rizz, sass, chaos, main character energy and more. |
 | **[FFY Emotions](Packs/FFY-Emotions/Readme.md)** (20) | Happiness, anger, caffeine, hangry and more. |
 | **[FFY Skills](Packs/FFY-Skills/Readme.md)** (15) | Aim, stealth, cooking, flirting and more. |
@@ -251,7 +251,7 @@ Each pack's commands are in a folder with the pack's name:
 |---|---|
 | **FFY Interactions** | Hug, slap, boop and more with `!hug @someone`. Includes consent (`!accept` / `!deny`) and `!top`. |
 | **FFY Games** | Duels, dice, rock-paper-scissors, tug of war and more. |
-| **FFY Stats** | Beard, PP, daddy, mommy, sigma, brainrot and more, plus their "of the Day" titles. |
+| **FFY Stats** | Beard, PP, daddy, mommy, sigma, brainrot and more, plus their "of the Day" titles. Also makes silly family trees with `!tree`. |
 | **FFY Personality** | Rizz, sass, chaos, main character energy and more. |
 | **FFY Emotions** | Happiness, anger, caffeine, hangry and more. |
 | **FFY Skills** | Aim, stealth, cooking, flirting and more. |
@@ -1024,7 +1024,7 @@ Each pack has its own group, named after the pack. As well as the data actions b
 |---|---|
 | **FFY Interactions** | **FFY Interactions**, **FFY Action Words**, **FFY Top Titles** |
 | **FFY Games** | **FFY Duels**, **FFY Dice** |
-| **FFY Stats** | **FFY Stats**, **FFY Stats Of The Day** |
+| **FFY Stats** | **FFY Stats**, **FFY Family Tree**, **FFY Stats Of The Day** |
 | **FFY Personality** | **FFY Personality** |
 | **FFY Emotions** | **FFY Emotions** |
 | **FFY Skills** | **FFY Skills** |
@@ -1039,10 +1039,49 @@ Each pack has its own group, named after the pack. As well as the data actions b
 - **FFY Interactions**: which commands are interactions (`Add("tickle");`), with their words in **FFY Action Words** (`Set("tickle", "Tickled");`) and titles in **FFY Top Titles** ([section 12](#12-interactions)).
 - **FFY Games**: **FFY Duels** ([section 18](#18-duels)) and **FFY Dice** ([section 17](#17-dice)).
 - `!bb` (in FFY Stats) works a little differently from the others. It picks from a list of `bands` and `cups` instead of `min`/`max`.
+- `!tree` and `!publictree` (in FFY Stats) have their own action, **FFY Family Tree** (see below).
+
+### Family trees
+
+**Turns your chat into one very strange family.** You get a new one every time, not one a day.
+
+Tag anyone you like, as many as you like:
+
+```
+Bob:  !tree @Sam @Alex @Kim
+Chat: Family tree time! @Alex is the head of the family. @Sam is married to Alex. @Kim is Sam's evil twin.
+```
+
+Or let chat join in themselves:
+
+```
+Bob:  !publictree
+Chat: @Bob is making a family tree! Type !joinfamily or !family in the next 60 seconds to be part of the family.
+Sam:  !joinfamily
+Kim:  !family
+Chat: Family tree time! @Kim is the head of the family. @Bob eloped with Kim. @Sam is the family dog.
+```
+
+Bob is in his own tree automatically. The bot doesn't reply to each person who joins, so your chat doesn't fill up.
+
+To change it, open **FFY Family Tree** (in the **FFY Stats** group):
+
+| Line | Meaning |
+|---|---|
+| `heads` | What it says about the first person in the tree |
+| `partners` | The marriages |
+| `relatives` | Everyone else: kids, cousins, the family dog |
+| `marriageChance` | How often people get married, from 0 (never) to 100 (whenever someone's single) |
+| `publicSeconds` | How long people have to join a `!publictree`, from 5 to 600 seconds |
+| `publicJoined` *(optional)* | A reply each time someone joins, e.g. `"{sender} joined the family! That's {count} so far."` |
+
+In your own lines, `{user}` is the person being added and `{relative}` is someone already in the family: `"{user} is {relative}'s evil twin."`
+
+> **No reply to `!tree`?** Import the latest **`FFYCommands-update`** file. Family trees need FFY Commands 2.1.4 or newer.
 
 ---
 
-## 26. All 200 commands
+## 26. All 204 commands
 
 Every command, with an example reply, grouped by pack. *(Example replies use a middle value. Real results vary per viewer and day.)* Click a pack to open it.
 
@@ -1092,7 +1131,7 @@ Every command, with an example reply, grouped by pack. *(Example replies use a m
 </details>
 
 <details>
-<summary><b>FFY Stats</b> (29 commands)</summary>
+<summary><b>FFY Stats</b> (33 commands)</summary>
 
 | Command | What it is | Example reply |
 |---|---|---|
@@ -1118,6 +1157,9 @@ Every command, with an example reply, grouped by pack. *(Example replies use a m
 | `!brainrot` | 0–100 % | @Bob, your brain is 50% rotted today! |
 | `!touchgrass` | 0–100 % | @Bob, you need to touch grass 50% today! |
 | `!sigma` | 0–100 % | @Bob, you're 50% sigma today! |
+| `!tree @Sam @Alex @Kim` | A family tree of everyone you tag | Family tree time! @Alex is the head of the family. @Sam is married to Alex. @Kim is Sam's evil twin. |
+| `!publictree` | A family tree anyone can join | @Bob is making a family tree! Type !joinfamily or !family in the next 60 seconds to be part of the family. |
+| `!joinfamily` / `!family` | Join someone's `!publictree` | |
 | `!dadofday` | Daddy of the Day | Who won today. Win it with 100% on `!daddy` |
 | `!momofday` | Mommy of the Day | Who won today. Win it with 100% on `!mommy` |
 | `!ppofday` | PP of the Day | Who won today. Win it with 15 inches on `!pp` |
